@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>V20維修記錄表</title>
+<title>V20工作日誌</title>
 <style>
   :root{
     --ink:#1a2332;
@@ -259,7 +259,7 @@
 
 <header>
   <div class="eyebrow">大藤循環股份有限公司</div>
-  <h1 id="pageTitle">V20維修記錄表</h1>
+  <h1 id="pageTitle">V20工作日誌</h1>
 </header>
 
 <div class="wrap">
@@ -785,7 +785,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 /*  把下面引號中的網址，換成你在 Google Apps Script          */
 /*  部署後拿到的網址（以 /exec 結尾）。                       */
 /*  留空字串則不送雲端，只輸出 PDF。                          */
-var CLOUD_URL = "";
+var CLOUD_URL = "https://script.google.com/macros/s/AKfycbwqoXHIYfWJ6kcOqiYJdnFdGbZxTEXKg4rK0UZYeoWBLY-RKG9LEMnmxvdOnEsKQ5qA/exec";
 /* ========================================================= */
 
 /* 蒐集工作項目：回傳「大類：內容」字串陣列 */
@@ -876,7 +876,7 @@ function updateDateShow(){
 /* 依施作單位更新填寫畫面表頭 */
 function updatePageTitle(){
   var u=document.getElementById('unitInput').value.trim();
-  document.getElementById('pageTitle').textContent = (u||'V20')+'維修記錄表';
+  document.getElementById('pageTitle').textContent = (u||'V20')+'工作日誌';
 }
 
 /* ---- 人員（下拉選單＋其他）---- */
@@ -1003,7 +1003,7 @@ function clearAll(){
 /* ---- 產生 PDF ---- */
 function buildSheet(){
   var unit=document.getElementById('unitInput').value.trim()||'—';
-  var recTitle=(document.getElementById('unitInput').value.trim()||'V20')+'維修記錄表';
+  var recTitle=(document.getElementById('unitInput').value.trim()||'V20')+'工作日誌';
   var date=toRocDate(document.getElementById('dateInput').value)||'—';
   var count=document.getElementById('countInput').value.trim()||people.length||'—';
   var note=document.getElementById('noteInput').value.trim();
@@ -1123,7 +1123,7 @@ function buildPdfBlob(canvases){
     pdf.addImage(imgData,'JPEG',drawX,drawY,drawW,drawH);
   }
   var dateStr=rocForFile(document.getElementById('dateInput').value).replace(/[\/\\:*?"<>|]/g,'');
-  return { blob: pdf.output('blob'), fileName: ((document.getElementById('unitInput').value.trim()||'V20')+'維修記錄表_')+dateStr+'.pdf' };
+  return { blob: pdf.output('blob'), fileName: ((document.getElementById('unitInput').value.trim()||'V20')+'工作日誌_')+dateStr+'.pdf' };
 }
 
 // 逐頁渲染：每個 .pdf-page 各自畫成一張 canvas

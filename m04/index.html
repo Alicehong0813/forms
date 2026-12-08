@@ -263,51 +263,57 @@
   }
   .pv-go:active{background:#d8901f;}
   #sheet h2 .cohdr{display:block;font-size:17px;font-weight:700;letter-spacing:1px;margin-bottom:6px;color:#000;}
+  header{position:relative;}
+  .lang-toggle{position:absolute;top:16px;right:16px;display:flex;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.35);}
+  .lang-toggle button{background:none;border:none;color:#cdd8e6;font-size:14px;font-weight:700;padding:6px 14px;cursor:pointer;}
+  .lang-toggle button.active{background:#fff;color:var(--steel-dark,#1e3d5f);}
+  .item-name .en,.card-title .en,label .en{display:block;font-size:12px;color:var(--muted,#6b7684);font-weight:600;}
 </style>
 </head>
 <body>
 
 <header>
-  <div class="eyebrow">大藤循環股份有限公司</div>
-  <h1 id="pageTitle">M04工作日誌</h1>
+  <div class="eyebrow" data-zh="大藤循環股份有限公司" data-en="DATENG RECYCLING CO., LTD.">大藤循環股份有限公司</div>
+  <h1 id="pageTitle" data-zh="M04工作日誌" data-en="M04 Work Log">M04工作日誌</h1>
+  <div class="lang-toggle"><button id="btnZh" class="active" type="button" onclick="setLang('zh')">中</button><button id="btnEn" type="button" onclick="setLang('en')">EN</button></div>
 </header>
 
 <div class="wrap">
 
-  <div class="loadwarn" id="loadwarn">
+  <div class="loadwarn" id="loadwarn" data-zh="PDF 元件仍在載入中，若一直無法輸出，請確認手機有連上網路，然後重新整理頁面。" data-en="PDF component still loading. If export fails, check your connection and refresh.">
     PDF 元件仍在載入中，若一直無法輸出，請確認手機有連上網路，然後重新整理頁面。
   </div>
 
   <div class="card">
-    <div class="card-title">基本資訊</div>
+    <div class="card-title" data-zh="基本資訊" data-en="Basic Information">基本資訊</div>
     <div class="field">
-      <label>填表人</label>
-      <input type="text" id="fillerInput" placeholder="輸入填表人姓名">
+      <label data-zh="填表人" data-en="Filled by">填表人</label>
+      <input type="text" id="fillerInput" data-zh-ph="輸入填表人姓名" data-en-ph="Enter name" placeholder="輸入填表人姓名">
     </div>
     <div class="field">
-      <label>作業日期</label>
+      <label data-zh="作業日期" data-en="Work Date">作業日期</label>
       <input type="date" id="dateInput">
       <div class="hint" id="dateShow" style="margin-top:6px;font-weight:600;color:var(--steel);"></div>
     </div>
   </div>
 
   <div class="card">
-    <div class="card-title">執行工項</div>
+    <div class="card-title" data-zh="執行工項" data-en="Work Items">執行工項</div>
     <div id="itemList"></div>
-    <button class="btn-add" id="addItemBtn" type="button">＋ 新增其他工項</button>
+    <button class="btn-add" id="addItemBtn" type="button" data-zh="＋ 新增其他工項" data-en="+ Add Item">＋ 新增其他工項</button>
   </div>
 
   <div class="card">
-    <div class="card-title">備註</div>
-    <textarea id="noteInput" placeholder="輸入備註"></textarea>
+    <div class="card-title" data-zh="備註" data-en="Remarks">備註</div>
+    <textarea id="noteInput" data-zh-ph="輸入備註" data-en-ph="Enter remarks" placeholder="輸入備註"></textarea>
   </div>
 
 </div>
 
 <div class="actionbar">
   <div class="inner">
-    <button class="btn-ghost" id="clearBtn" type="button">清空</button>
-    <button class="btn-primary" id="pdfBtn" type="button">輸出 PDF</button>
+    <button class="btn-ghost" id="clearBtn" type="button" data-zh="清空" data-en="Clear">清空</button>
+    <button class="btn-primary" id="pdfBtn" type="button" data-zh="輸出 PDF" data-en="Export PDF">輸出 PDF</button>
   </div>
 </div>
 
@@ -317,11 +323,11 @@
 <div id="previewModal" style="display:none;">
   <div class="pv-backdrop"></div>
   <div class="pv-box">
-    <div class="pv-head">請初審內容，確認無誤再轉出</div>
+    <div class="pv-head" data-zh="請初審內容，確認無誤再轉出" data-en="Please review before exporting">請初審內容，確認無誤再轉出</div>
     <div class="pv-body"><div id="pvMulti"></div></div>
     <div class="pv-foot">
-      <button class="pv-back" id="pvBack" type="button">返回修改</button>
-      <button class="pv-go" id="pvGo" type="button">確定轉出</button>
+      <button class="pv-back" id="pvBack" type="button" data-zh="返回修改" data-en="Back">返回修改</button>
+      <button class="pv-go" id="pvGo" type="button" data-zh="確定轉出" data-en="Confirm Export">確定轉出</button>
     </div>
   </div>
 </div>
@@ -855,7 +861,17 @@ function updateDateShow(){
 }
 
 /* 依施作單位更新填寫畫面表頭 */
-function updatePageTitle(){ document.getElementById('pageTitle').textContent='M04工作日誌'; }
+function updatePageTitle(){ /* 標題由 setLang 管理,避免蓋掉語言 */ }
+var CUR_LANG='zh';
+function setLang(lang){
+  CUR_LANG=lang;
+  var bz=document.getElementById('btnZh'),be=document.getElementById('btnEn');
+  if(bz) bz.classList.toggle('active',lang==='zh');
+  if(be) be.classList.toggle('active',lang==='en');
+  document.documentElement.lang=(lang==='en')?'en':'zh-Hant';
+  document.querySelectorAll('[data-zh]').forEach(function(el){var t=(lang==='en')?el.getAttribute('data-en'):el.getAttribute('data-zh');if(t!==null)el.textContent=t;});
+  document.querySelectorAll('[data-zh-ph]').forEach(function(el){var t=(lang==='en')?el.getAttribute('data-en-ph'):el.getAttribute('data-zh-ph');if(t!==null)el.setAttribute('placeholder',t);});
+}
 
 /* ---- 執行工項（含正常/異常 + 照片）---- */
 var ITEM_SEQ=0;
@@ -871,21 +887,21 @@ function addItem(name){
   div.innerHTML=
     '<div class="num"></div>'+
     '<div class="item-body">'+
-      '<input type="text" class="item-name" placeholder="工項名稱" value="'+nm+'">'+
+      '<input type="text" class="item-name" data-zh-ph="工項名稱" data-en-ph="Item name" placeholder="工項名稱" value="'+nm+'">'+
       '<div class="item-status">'+
-        '<button type="button" class="stat-btn stat-normal active" data-stat="normal">正常</button>'+
-        '<button type="button" class="stat-btn stat-abn" data-stat="abnormal">異常</button>'+
+        '<button type="button" class="stat-btn stat-normal active" data-stat="normal" data-zh="正常" data-en="Normal">正常</button>'+
+        '<button type="button" class="stat-btn stat-abn" data-stat="abnormal" data-zh="異常" data-en="Abnormal">異常</button>'+
       '</div>'+
-      '<textarea class="item-desc" placeholder="說明（選填，可記錄狀況）"></textarea>'+
+      '<textarea class="item-desc" data-zh-ph="說明（選填，可記錄狀況）" data-en-ph="Notes (optional)" placeholder="說明（選填，可記錄狀況）"></textarea>'+
       '<div class="item-photos"></div>'+
-      '<label class="photo-add photo-add-sm">＋ 加照片<input type="file" class="item-photo-input" accept="image/*" multiple></label>'+
+      '<label class="photo-add photo-add-sm" data-zh="＋ 加照片" data-en="+ Photo">＋ 加照片<input type="file" class="item-photo-input" accept="image/*" multiple></label>'+
     '</div>'+
     '<button class="btn-del" type="button" data-delitem="1">×</button>';
   list.appendChild(div);
   renumber();
 }
 /* 預設 5 個固定工項 */
-var M04_DEFAULT_ITEMS=['上料','環境整理','料區搬運','混料','燃料檢視'];
+var M04_DEFAULT_ITEMS=['上料 Material Loading','環境整理 Housekeeping','料區搬運 Yard Handling','混料 Blending / Mixing','燃料檢視 Fuel (SRF) Inspection'];
 function initDefaultItems(){
   document.getElementById('itemList').innerHTML='';
   ITEM_PHOTOS={}; ITEM_SEQ=0;
@@ -969,11 +985,11 @@ function buildSheet(){
   var itemsHtml = items.length ? '' : '<p>—</p>';
   for(var k=0;k<items.length;k++){
     var it=items[k];
-    var tag=(it.status==='abnormal')?'【異常】':'【正常】';
+    var tag=(it.status==='abnormal')?'【異常 Abnormal】':'【正常 Normal】';
     itemsHtml+='<p>'+(k+1)+'. '+escapeHtml(it.content||'')+'　'+tag;
     if(it.desc){
       var dcolor=(it.status==='abnormal')?'#b00000':'#333';
-      itemsHtml+='<br><span style="color:'+dcolor+'">　　說明：'+escapeHtml(it.desc)+'</span>';
+      itemsHtml+='<br><span style="color:'+dcolor+'">　　說明 Notes：'+escapeHtml(it.desc)+'</span>';
     }
     itemsHtml+='</p>';
   }
@@ -1005,9 +1021,9 @@ function buildSheet(){
     '<div class="pdf-page"><div class="doc">'+
       '<h2><span class="cohdr">大藤循環股份有限公司</span><br>'+escapeHtml(titleUnit)+'</h2>'+
       '<table>'+
-        '<tr><td>作業日期：'+escapeHtml(date)+'　　填表人：'+escapeHtml(filler)+'</td></tr>'+
-        '<tr><td class="items"><b>執行工項：</b>'+itemsHtml+'</td></tr>'+
-        (note?'<tr><td><b>備註：</b>'+escapeHtml(note)+'</td></tr>':'')+
+        '<tr><td>作業日期 Date：'+escapeHtml(date)+'　　填表人 Filled by：'+escapeHtml(filler)+'</td></tr>'+
+        '<tr><td class="items"><b>執行工項 Work Items：</b>'+itemsHtml+'</td></tr>'+
+        (note?'<tr><td><b>備註 Remarks：</b>'+escapeHtml(note)+'</td></tr>':'')+
       '</table>'+
     '</div></div>';
 
@@ -1015,14 +1031,14 @@ function buildSheet(){
   for(var m=0;m<items.length;m++){
     var ab=items[m];
     if(!ab.photos.length) continue;
-    var tagp=(ab.status==='abnormal')?'（異常）':'（正常）';
-    var heading='工項 '+(m+1)+'　'+escapeHtml(ab.content||'')+tagp+'　作業照片';
+    var tagp=(ab.status==='abnormal')?'（異常 Abnormal）':'（正常 Normal）';
+    var heading='工項 Item '+(m+1)+'　'+escapeHtml(ab.content||'')+tagp+'　作業照片 Photos';
     for(var g=0; g<ab.photos.length; g+=4){
       pagesHtml +=
         '<div class="pdf-page"><div class="doc">'+
           '<table>'+
             '<tr><td class="th">'+heading+'</td></tr>'+
-            (ab.desc?'<tr><td>說明：'+escapeHtml(ab.desc)+'</td></tr>':'')+
+            (ab.desc?'<tr><td>說明 Notes：'+escapeHtml(ab.desc)+'</td></tr>':'')+
             '<tr><td class="photo-wrap">'+photoGridHtml(ab.photos.slice(g,g+4))+'</td></tr>'+
           '</table>'+
         '</div></div>';

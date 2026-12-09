@@ -806,6 +806,7 @@ function sendToCloud(){
   try{
     var items=collectItems();
     var payload={
+      form: 'V20',
       unit: document.getElementById('unitInput').value.trim(),
       date: toRocDate(document.getElementById('dateInput').value),
       dateISO: document.getElementById('dateInput').value,

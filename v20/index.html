@@ -2,359 +2,237 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>V20工作日誌</title>
 <style>
   :root{
-    --ink:#1a2332;
-    --steel:#2d5a8c;
-    --steel-dark:#1e3d5f;
-    --amber:#e8a13a;
-    --line:#c8d0da;
-    --bg:#eef1f5;
-    --card:#ffffff;
-    --muted:#6b7684;
-    --danger:#c0392b;
+    --ink:#16202e; --steel:#2d5a8c; --steel-dark:#1e3d5f;
+    --amber:#e8a13a; --line:#cdd5df; --bg:#eef1f5; --card:#ffffff; --muted:#657080;
+    --green:#2f7a44; --red:#c0392b;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{
-    margin:0;
-    font-family:-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
-    background:var(--bg);
-    color:var(--ink);
-    line-height:1.5;
-    padding-bottom:90px;
-  }
-  header{
-    background:var(--steel-dark);
-    color:#fff;
-    padding:18px 16px;
-    position:-webkit-sticky;position:sticky;top:0;z-index:20;
-    box-shadow:0 2px 10px rgba(0,0,0,.18);
-  }
-  header .eyebrow{
-    font-size:12px;letter-spacing:3px;color:var(--amber);
-    text-transform:uppercase;font-weight:700;margin-bottom:2px;
-  }
-  header h1{margin:0;font-size:26px;font-weight:900;letter-spacing:1.5px;line-height:1.25;}
-  .wrap{max-width:640px;margin:0 auto;padding:16px;}
-  .card{
-    background:var(--card);border:1px solid var(--line);
-    border-radius:14px;padding:16px;margin-bottom:14px;
-    box-shadow:0 1px 3px rgba(20,30,50,.06);
-  }
-  .card-title{
-    display:flex;align-items:center;gap:8px;
-    font-size:13px;font-weight:800;color:var(--steel);
-    letter-spacing:1px;margin-bottom:14px;
-    border-left:4px solid var(--amber);padding-left:10px;
-  }
-  label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px;}
-  input[type=text],input[type=date],input[type=number],textarea,select{
-    width:100%;border:1.5px solid var(--line);border-radius:10px;
-    padding:12px;font-size:16px;font-family:inherit;color:var(--ink);
-    background:#fbfcfd;box-sizing:border-box;max-width:100%;
-  }
-  input[type=date]{-webkit-appearance:none;appearance:none;}
-  select{
-    -webkit-appearance:none;appearance:none;
-    background-image:url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%232d5a8c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-    background-repeat:no-repeat;background-position:right 14px center;padding-right:38px;
-  }
-  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--steel);background:#fff;}
-  input[readonly]{background:#eef2f7;color:var(--steel-dark);font-weight:700;cursor:default;}
-  textarea{resize:vertical;min-height:60px;}
-  .row{display:flex;gap:12px;flex-wrap:wrap;}
-  .row>div{flex:1 1 100%;}
-  .col-date{flex:1 1 100%;}
-  .col-count{flex:1 1 100%;}
-  .field{margin-bottom:16px;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding-bottom:92px;font-size:17px;}
+  header{background:var(--steel-dark);color:#fff;padding:16px 18px;}
+  header .eyebrow{color:var(--amber);font-size:13px;font-weight:700;letter-spacing:.5px;}
+  header h1{margin:3px 0 0;font-size:21px;font-weight:800;}
+  .mode-switch{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 14px;box-shadow:0 2px 6px rgba(20,30,50,.06);}
+  .seg{display:flex;background:#dde3ec;border-radius:14px;padding:5px;max-width:600px;margin:0 auto;}
+  .seg button{flex:1;padding:15px 8px;border:none;background:none;border-radius:11px;font-size:17px;font-weight:800;color:var(--muted);cursor:pointer;transition:.12s;}
+  .seg button.active{background:#fff;box-shadow:0 2px 6px rgba(20,30,50,.18);}
+  .seg button.active.run{color:#1e7a3c;}
+  .seg button.active.stop{color:#b06a1e;}
+  .wrap{max-width:600px;margin:0 auto;padding:14px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;}
+  .card-title{font-size:16px;font-weight:800;color:var(--steel);border-left:4px solid var(--amber);padding-left:9px;margin-bottom:16px;display:flex;align-items:center;}
+  label.fld{display:block;font-size:14px;font-weight:700;color:var(--muted);margin-bottom:7px;}
+  input[type=text],input[type=date],input[type=time],input[type=number],textarea,select{
+    width:100%;padding:14px;border:1.5px solid var(--line);border-radius:12px;font-size:17px;font-family:inherit;background:#fff;-webkit-appearance:none;appearance:none;}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--steel);}
+  select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23657080' stroke-width='3'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px;}
+  textarea{min-height:58px;resize:vertical;}
+  .field{margin-bottom:18px;}
   .field:last-child{margin-bottom:0;}
-  /* 日曆欄位在手機上置左對齊、留足高度 */
-  input[type=date]{text-align:left;min-height:48px;}
-
-  .item-row{display:flex;align-items:flex-start;gap:8px;margin-bottom:10px;}
-  .item-row .num{
-    flex-shrink:0;width:26px;height:26px;margin-top:9px;
-    background:var(--steel);color:#fff;border-radius:7px;
-    display:flex;align-items:center;justify-content:center;
-    font-size:13px;font-weight:700;
-  }
-  .item-row textarea{flex:1;}
-  .item-body{flex:1;display:flex;flex-direction:column;gap:8px;}
-  .item-cat{margin:0;}
-  .btn-del{
-    flex-shrink:0;width:38px;height:44px;margin-top:1px;
-    background:#fbeceb;color:var(--danger);border:1.5px solid #f0d0cd;
-    border-radius:10px;font-size:20px;line-height:1;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;
-  }
-  .btn-add{
-    width:100%;padding:12px;background:#eef4fb;color:var(--steel);
-    border:1.5px dashed var(--steel);border-radius:10px;
-    font-size:15px;font-weight:700;cursor:pointer;margin-top:4px;
-  }
-  .btn-add:active{background:#dfeaf6;}
-
-  .people-input{display:flex;gap:8px;margin-bottom:12px;}
-  .people-input input{flex:1;}
-  .people-input button{
-    flex-shrink:0;padding:0 18px;background:var(--steel);color:#fff;
-    border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;
-  }
-  .chips{display:flex;flex-wrap:wrap;gap:8px;}
-  .chip{
-    display:inline-flex;align-items:center;gap:6px;
-    background:#eaf0f7;color:var(--steel-dark);border:1px solid #cfdcea;
-    padding:7px 10px 7px 14px;border-radius:20px;font-size:14px;font-weight:600;
-  }
-  .chip span{cursor:pointer;font-size:17px;color:var(--muted);line-height:1;}
-
-  /* 多選下拉面板 */
-  .ms-wrap{position:relative;margin-bottom:12px;}
-  .ms-trigger{
-    width:100%;display:flex;align-items:center;justify-content:space-between;
-    border:1.5px solid var(--line);border-radius:10px;background:#fbfcfd;
-    padding:12px;font-size:16px;font-family:inherit;color:var(--ink);
-    cursor:pointer;box-sizing:border-box;
-  }
-  .ms-trigger .ms-caret{color:var(--steel);font-size:14px;}
-  .ms-trigger.open{border-color:var(--steel);background:#fff;}
-  .ms-panel{
-    margin-top:8px;border:1.5px solid var(--steel);border-radius:12px;
-    background:#fff;padding:8px;box-shadow:0 6px 20px rgba(20,30,50,.12);
-  }
-  .ms-opt{
-    display:flex;align-items:center;gap:10px;padding:11px 10px;
-    font-size:16px;border-radius:8px;cursor:pointer;
-  }
-  .ms-opt:active{background:#eef4fb;}
-  .ms-opt input{width:20px;height:20px;accent-color:var(--steel);flex-shrink:0;}
-  .ms-other{border-top:1px solid var(--line);margin-top:6px;padding:10px 6px 4px;}
-  .ms-other-label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:600;}
-  .ms-other input{width:100%;box-sizing:border-box;}
-  .ms-confirm{
-    width:100%;margin-top:10px;padding:13px;background:var(--amber);color:#3a2600;
-    border:none;border-radius:10px;font-size:16px;font-weight:800;cursor:pointer;letter-spacing:1px;
-  }
-  .ms-confirm:active{background:#d8901f;}
-
-  .photo-block{
-    border:1px solid var(--line);border-radius:12px;
-    padding:12px;margin-bottom:12px;background:#fafbfc;
-  }
-  .photo-block img{
-    width:100%;border-radius:8px;display:block;margin-bottom:10px;
-    max-height:280px;object-fit:cover;background:#e5e9ee;
-  }
-  .photo-block .cap-row{display:flex;gap:8px;align-items:center;}
+  .row2{display:flex;gap:12px;}
+  .row2>.field{flex:1;}
+  .hint{font-size:13px;color:var(--steel);font-weight:600;margin-top:7px;}
+  .auto-field{background:#f3f5f8;font-weight:800;}
+  .unit-suffix{display:flex;align-items:center;gap:10px;}
+  .unit-suffix input{flex:1;}
+  .unit-suffix .u{font-size:16px;font-weight:800;color:var(--muted);white-space:nowrap;}
+  .mode-badge{display:inline-block;padding:3px 11px;border-radius:999px;font-size:13px;font-weight:800;margin-left:8px;}
+  .mode-badge.run{background:#e4f3e8;color:var(--green);}
+  .mode-badge.stop{background:#fdecd8;color:#b06a1e;}
+  .ppl-pick{display:flex;flex-wrap:wrap;gap:9px;}
+  .ppl-pick button{padding:11px 18px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;}
+  .ppl-pick button.on{background:#e4f3e8;border-color:#5aa469;color:var(--green);}
+  .quick-tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+  .quick-tags button{padding:10px 14px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;}
+  .quick-tags button:active{background:#eef4fb;border-color:var(--steel);}
+  .sub-row{border:1.5px solid var(--line);border-radius:13px;padding:13px;margin-bottom:12px;background:#fafbfd;position:relative;}
+  .sub-row .del{position:absolute;top:8px;right:8px;width:30px;height:30px;border:none;background:#f3d6d3;color:#b23;border-radius:8px;font-size:18px;font-weight:800;cursor:pointer;}
+  .btn-add{width:100%;padding:15px;border:2px dashed var(--steel);border-radius:13px;background:#f2f7fc;color:var(--steel);font-weight:800;font-size:16px;cursor:pointer;}
+  .status{display:flex;gap:10px;margin:10px 0;}
+  .stat-btn{flex:1;padding:14px;border:1.5px solid var(--line);border-radius:11px;background:#fff;font-size:16px;font-weight:800;cursor:pointer;}
+  .stat-btn.normal.active{background:#e4f3e8;border-color:#5aa469;color:var(--green);}
+  .stat-btn.abn.active{background:#fbe6e6;border-color:var(--red);color:var(--red);}
+  .photo-add{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border:2px dashed var(--line);border-radius:12px;background:#fff;color:var(--muted);font-size:15px;font-weight:700;cursor:pointer;}
+  .photo-add svg{width:26px;height:26px;}
+  #photoInput{display:none;}
+  .photo-block{margin-bottom:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+  .photo-block img{width:100%;display:block;max-height:280px;object-fit:cover;}
+  .photo-block .cap-row{display:flex;gap:8px;align-items:center;padding:8px;}
   .photo-block .cap-row input{flex:1;}
-  .photo-add{
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:6px;width:100%;padding:26px;background:#eef4fb;
-    border:1.5px dashed var(--steel);border-radius:12px;
-    color:var(--steel);font-size:15px;font-weight:700;cursor:pointer;
-  }
-  .photo-add svg{width:28px;height:28px;}
-  input[type=file]{display:none;}
-
-  .actionbar{
-    position:fixed;bottom:0;left:0;right:0;z-index:30;
-    background:#fff;border-top:1px solid var(--line);
-    padding:12px 16px;
-    box-shadow:0 -2px 12px rgba(20,30,50,.08);
-  }
-  .actionbar .inner{max-width:640px;margin:0 auto;display:flex;gap:10px;width:100%;}
-  .btn-primary{
-    flex:1;padding:15px;background:var(--amber);color:#3a2600;
-    border:none;border-radius:12px;font-size:16px;font-weight:800;
-    cursor:pointer;letter-spacing:1px;
-  }
-  .btn-primary:active{background:#d8901f;}
-  .btn-ghost{
-    padding:15px 18px;background:#fff;color:var(--steel);
-    border:1.5px solid var(--steel);border-radius:12px;
-    font-size:15px;font-weight:700;cursor:pointer;
-  }
-  .hint{font-size:12px;color:var(--muted);margin-top:6px;}
-  .loadwarn{
-    display:none;background:#fff8e6;border:1px solid #e8cf8a;color:#8a6d1e;
-    border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:14px;
-  }
-
-  /* ===== PDF render sheet ===== */
-  #sheet{
-    position:absolute;left:-9999px;top:0;width:794px;background:#fff;
-    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
-    color:#000;
-  }
-  #sheet .doc{padding:40px 46px;}
-  #sheet .pdf-page{width:794px;background:#fff;box-sizing:border-box;}
-  #sheet .pdf-page + .pdf-page{margin-top:20px;}
-  #sheet h2{text-align:center;font-size:32px;font-weight:900;margin:0 0 20px;letter-spacing:3px;color:#000;border-bottom:3px solid #000;padding-bottom:12px;}
-  #sheet table{width:100%;border-collapse:collapse;table-layout:fixed;}
-  #sheet td{border:1px solid #000;padding:10px 12px;font-size:15px;vertical-align:top;word-break:break-word;}
-  #sheet .th{text-align:center;font-weight:700;background:#f2f2f2;}
-  #sheet .cap{text-align:center;font-weight:600;background:#fafafa;}
-  #sheet .photo-cell{text-align:center;padding:14px;}
-  #sheet .photo-cell img{max-width:100%;max-height:420px;}
-  /* 照片固定 2×2（每頁四張）*/
-  #sheet .photo-wrap{padding:0;}
-  #sheet .pgrid{width:100%;border-collapse:collapse;table-layout:fixed;}
-  #sheet .pgroup{margin:0;}
-  #sheet .pbreak{page-break-before:always;}
-  #sheet .pgrid-cell{width:50%;height:300px;text-align:center;vertical-align:top;padding:0;border:1px solid #000;}
-  #sheet .pgrid-cell .pcap{
-    font-size:14px;font-weight:600;text-align:center;
-    padding:8px 10px;border-bottom:1px solid #000;background:#fafafa;
-    line-height:1.4;
-  }
-  #sheet .pgrid-cell img{width:100%;height:252px;display:block;object-fit:contain;background:#fff;padding:6px;box-sizing:border-box;}
-  #sheet .pgrid-empty{background:#fff;}
-  #sheet .pgrid-empty .pcap{background:#fff;color:#fff;}
-  #sheet .pemptybox{height:252px;background:#fff;}
-  #sheet .items p{margin:0 0 6px;}
-  #sheet .items p:last-child{margin:0;}
-
-  /* ===== 預覽確認視窗 ===== */
-  #previewModal{position:fixed;inset:0;z-index:100;}
-  .pv-backdrop{position:absolute;inset:0;background:rgba(15,25,45,.6);}
-  .pv-box{
-    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-    width:calc(100% - 28px);max-width:560px;max-height:calc(100% - 40px);
-    background:#fff;border-radius:16px;display:flex;flex-direction:column;
-    overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.3);
-  }
-  .pv-head{
-    padding:14px 18px;background:var(--steel-dark);color:#fff;
-    font-size:15px;font-weight:700;letter-spacing:.5px;flex-shrink:0;
-  }
-  .pv-body{
-    padding:14px;overflow-y:auto;background:#f0f3f7;flex:1;
-    -webkit-overflow-scrolling:touch;
-  }
-  .pv-body img{
-    width:100%;display:block;border:1px solid var(--line);
-    border-radius:6px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.08);
-  }
-  .pv-foot{
-    display:flex;gap:10px;padding:12px 14px;border-top:1px solid var(--line);
-    background:#fff;flex-shrink:0;
-  }
-  .pv-back{
-    flex:1;padding:14px;background:#fff;color:var(--steel);
-    border:1.5px solid var(--steel);border-radius:12px;
-    font-size:15px;font-weight:700;cursor:pointer;
-  }
-  .pv-go{
-    flex:1.4;padding:14px;background:var(--amber);color:#3a2600;
-    border:none;border-radius:12px;font-size:16px;font-weight:800;
-    letter-spacing:1px;cursor:pointer;
-  }
-  .pv-go:active{background:#d8901f;}
+  .photo-block .ph-del{padding:12px 14px;border:none;background:#f3d6d3;color:#b23;border-radius:9px;font-weight:700;cursor:pointer;white-space:nowrap;}
+  .footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 14px;display:flex;gap:12px;box-shadow:0 -2px 10px rgba(20,30,50,.08);z-index:30;}
+  .footer button{flex:1;padding:16px;border-radius:14px;font-size:17px;font-weight:800;border:none;cursor:pointer;}
+  .btn-ghost{flex:.5;background:#fff;border:1.5px solid var(--line);color:var(--muted);}
+  .btn-primary{background:var(--amber);color:#fff;}
+  .loadwarn{display:none;max-width:600px;margin:0 auto 90px;padding:12px 16px;font-size:14px;color:#b06a1e;background:#fdf3e4;border:1px solid #f0d9a8;border-radius:12px;}
+  /* 預覽視窗 */
+  .preview-modal{display:none;position:fixed;inset:0;background:rgba(20,30,50,.6);z-index:100;padding:16px;align-items:center;justify-content:center;}
+  .pv-box{background:#fff;border-radius:16px;max-width:600px;width:100%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;}
+  .pv-head{padding:14px 18px;font-weight:800;color:var(--steel-dark);border-bottom:1px solid var(--line);}
+  .pv-multi{overflow:auto;padding:14px;background:#f3f5f8;flex:1;}
+  .pv-actions{display:flex;gap:12px;padding:14px;border-top:1px solid var(--line);}
+  .pv-actions button{flex:1;padding:16px;border-radius:12px;font-size:17px;font-weight:800;border:none;cursor:pointer;}
+  .pv-back{background:#fff;border:1.5px solid var(--line);color:var(--muted);}
+  .pv-go{background:var(--amber);color:#fff;}
+  /* PDF 紙張 */
+  #sheet{position:fixed;left:-9999px;top:0;}
+  .pdf-page{width:794px;background:#fff;padding:40px;margin-bottom:20px;}
+  .pdf-page .doc{font-size:15px;color:#000;}
+  #sheet h2{text-align:center;font-size:30px;font-weight:900;margin:0 0 18px;letter-spacing:2px;color:#000;border-bottom:3px solid #000;padding-bottom:12px;}
   #sheet h2 .cohdr{display:block;font-size:17px;font-weight:700;letter-spacing:1px;margin-bottom:6px;color:#000;}
+  #sheet .sec-title{font-size:17px;font-weight:800;margin:16px 0 8px;border-left:4px solid #e8a13a;padding-left:8px;}
+  #sheet .th-sec{font-size:18px;font-weight:800;margin-bottom:12px;}
+  #sheet .itbl{width:100%;border-collapse:collapse;margin-bottom:6px;}
+  #sheet .itbl td{border:1px solid #333;padding:9px 10px;font-size:15px;}
+  #sheet .mtbl{width:100%;border-collapse:collapse;margin:4px 0 8px;}
+  #sheet .mtbl th{border:1px solid #333;padding:8px;background:#eef2f7;font-size:14px;}
+  #sheet .mtbl td{border:1px solid #333;padding:8px;font-size:14px;}
+  #sheet p{margin:6px 0;font-size:15px;}
+  #sheet .photo-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  #sheet .pcell{border:1px solid #999;border-radius:6px;overflow:hidden;}
+  #sheet .pcell img{width:100%;height:300px;object-fit:cover;display:block;}
+  #sheet .pcell .pcap{padding:8px;font-size:13px;text-align:center;border-top:1px solid #ccc;min-height:20px;}
 </style>
 </head>
-<body>
 
+<body>
 <header>
   <div class="eyebrow">大藤循環股份有限公司</div>
-  <h1 id="pageTitle">V20工作日誌</h1>
+  <h1 id="pageTitle">V20 工作日誌</h1>
 </header>
+
+<div class="mode-switch">
+  <div class="seg">
+    <button id="mRun" class="active run" type="button" onclick="setMode('run')">🟢 運轉</button>
+    <button id="mStop" class="stop" type="button" onclick="setMode('stop')">🔧 停機・整修</button>
+  </div>
+</div>
 
 <div class="wrap">
 
-  <div class="loadwarn" id="loadwarn">
-    PDF 元件仍在載入中，若一直無法輸出，請確認手機有連上網路，然後重新整理頁面。
-  </div>
-
+  <!-- 共用基本資訊 -->
   <div class="card">
-    <div class="card-title">基本資訊</div>
+    <div class="card-title">基本資訊 <span id="modeBadge" class="mode-badge run">運轉</span></div>
     <div class="field">
-      <label>施作單位</label>
-      <input type="text" id="unitInput" list="unitList" value="V20" placeholder="下拉選擇或自行輸入">
-      <datalist id="unitList">
-        <option value="V20"></option>
-      </datalist>
+      <label class="fld">填表人 / 帶班</label>
+      <input type="text" id="fillerInput" placeholder="輸入姓名">
     </div>
-    <div class="field">
-      <label>出勤人員</label>
-      <div class="people-input">
-        <select id="personName">
-          <option value="">請選擇人員</option>
-          <option value="楊順益">楊順益</option>
-          <option value="楊伯中">楊伯中</option>
-          <option value="黎文寶">黎文寶</option>
-          <option value="阮文全">阮文全</option>
-          <option value="鄭嵩澤">鄭嵩澤</option>
-          <option value="卡利托">卡利托</option>
-          <option value="傑柏森">傑柏森</option>
-          <option value="__other__">✏️ 其他（自行輸入）</option>
-        </select>
-        <button id="addPersonBtn" type="button">加入</button>
+    <div class="row2">
+      <div class="field">
+        <label class="fld">班別</label>
+        <select id="shiftInput"><option>日班</option><option>夜班</option></select>
       </div>
-      <input type="text" id="personOther" placeholder="輸入姓名" style="display:none;margin-top:8px;">
-      <div class="chips" id="peopleChips"></div>
-      <div class="hint">下拉選擇人員（或選「其他」自行輸入），按「加入」累加，人數自動計算。</div>
-    </div>
-    <div class="row field">
-      <div class="col-date">
-        <label>工作日期</label>
+      <div class="field">
+        <label class="fld">作業日期</label>
         <input type="date" id="dateInput">
-        <div class="hint" id="dateShow" style="margin-top:6px;font-weight:600;color:var(--steel);"></div>
+        <div class="hint" id="dateShow"></div>
       </div>
-      <div class="col-count">
-        <label>出勤人數（自動）</label>
-        <input type="number" id="countInput" placeholder="0" min="0" readonly>
+    </div>
+    <div class="field" style="margin-bottom:0;">
+      <label class="fld">出勤人員 <span id="pplCount" style="color:var(--steel);">（0 人）</span></label>
+      <div class="ppl-pick" id="pplPick">
+        <button type="button" data-name="楊順益">楊順益</button>
+        <button type="button" data-name="楊伯中">楊伯中</button>
+        <button type="button" data-name="鄭嵩澤">鄭嵩澤</button>
+        <button type="button" data-name="卡利托">卡利托</button>
+        <button type="button" data-name="傑伯森">傑伯森</button>
+        <button type="button" data-name="黎文寶">黎文寶</button>
+        <button type="button" data-name="阮文全">阮文全</button>
       </div>
+      <input type="text" id="extraPeople" placeholder="其他人員（可用、分隔）" style="margin-top:10px;">
     </div>
   </div>
 
-  <div class="card">
-    <div class="card-title">工作項目</div>
-    <div id="itemList"></div>
-    <button class="btn-add" id="addItemBtn" type="button">＋ 新增工作項目</button>
+  <!-- 運轉模式 -->
+  <div id="runBox">
+    <div class="card">
+      <div class="card-title">運轉數據</div>
+      <div class="field">
+        <label class="fld">處理量</label>
+        <div class="unit-suffix"><input type="number" id="output" inputmode="decimal" placeholder="0" oninput="calcRunHr()"><span class="u">KG</span></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label class="fld">啟動時間</label><select id="startTime" onchange="calcRunHr()"></select></div>
+        <div class="field"><label class="fld">停止時間</label><select id="endTime" onchange="calcRunHr()"></select></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label class="fld">運轉時數（自動）</label>
+          <input type="text" id="runHr" value="— hr" readonly class="auto-field"></div>
+        <div class="field"><label class="fld">每小時平均（自動）</label>
+          <input type="text" id="perHr" value="— KG/hr" readonly class="auto-field"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">停機原因</div>
+      <div class="quick-tags">
+        <button type="button" onclick="addPause('卡料')">卡料</button>
+        <button type="button" onclick="addPause('換刀')">換刀</button>
+        <button type="button" onclick="addPause('待料')">待料</button>
+        <button type="button" onclick="addPause('故障')">故障</button>
+        <button type="button" onclick="addPause('清機')">清機</button>
+        <button type="button" onclick="addPause('')">其他</button>
+      </div>
+      <div id="pauseList"></div>
+      <button class="btn-add" type="button" onclick="addPause('')">＋ 新增停機原因</button>
+    </div>
   </div>
 
+  <!-- 停機/整修模式 -->
+  <div id="stopBox" style="display:none;">
+    <div class="card">
+      <div class="card-title">整修 / 作業工項</div>
+      <div id="itemList"></div>
+      <button class="btn-add" type="button" onclick="addItem('')">＋ 新增工項</button>
+    </div>
+  </div>
+
+  <!-- 共用照片 -->
   <div class="card">
-    <div class="card-title">工作照片</div>
+    <div class="card-title">現場照片</div>
     <div id="photoList"></div>
     <label class="photo-add" for="photoInput">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
       拍照或選擇照片
     </label>
     <input type="file" id="photoInput" accept="image/*" multiple>
-    <div class="hint">可加入多張，每張下方可填說明、調整順序或刪除。</div>
   </div>
 
+  <!-- 共用備註 -->
   <div class="card">
     <div class="card-title">備註</div>
-    <textarea id="noteInput" placeholder="例：大藤高南組3員協助儀電課引風機馬達搬移作業"></textarea>
+    <textarea id="noteInput" placeholder="輸入備註"></textarea>
   </div>
 
 </div>
 
-<div class="actionbar">
-  <div class="inner">
-    <button class="btn-ghost" id="clearBtn" type="button">清空</button>
-    <button class="btn-primary" id="pdfBtn" type="button">輸出 PDF</button>
-  </div>
+<div class="footer">
+  <button class="btn-ghost" id="clearBtn" type="button">清空</button>
+  <button class="btn-primary" id="pdfBtn" type="button">輸出 PDF</button>
 </div>
 
-<div id="sheet"></div>
+<div class="loadwarn" id="loadwarn">
+  PDF 元件仍在載入中，若一直無法輸出，請確認手機有連上網路，然後重新整理頁面。
+</div>
 
-<!-- 預覽確認視窗 -->
-<div id="previewModal" style="display:none;">
-  <div class="pv-backdrop"></div>
+<!-- PDF 預覽視窗 -->
+<div id="previewModal" class="preview-modal">
   <div class="pv-box">
     <div class="pv-head">請初審內容，確認無誤再轉出</div>
-    <div class="pv-body"><div id="pvMulti"></div></div>
-    <div class="pv-foot">
+    <div class="pv-multi" id="pvMulti"></div>
+    <div class="pv-actions">
       <button class="pv-back" id="pvBack" type="button">返回修改</button>
       <button class="pv-go" id="pvGo" type="button">確定轉出</button>
     </div>
   </div>
 </div>
+
+<!-- PDF 產生用的隱藏區 -->
+<div id="sheet"></div>
 
 <script>
 /*!
@@ -779,453 +657,405 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 //# sourceMappingURL=jspdf.umd.min.js.map
 
 </script>
-<script>
-/* ========================================================= */
-/*  雲端統計設定                                              */
-/*  把下面引號中的網址，換成你在 Google Apps Script          */
-/*  部署後拿到的網址（以 /exec 結尾）。                       */
-/*  留空字串則不送雲端，只輸出 PDF。                          */
-var CLOUD_URL = "https://script.google.com/macros/s/AKfycbwqoXHIYfWJ6kcOqiYJdnFdGbZxTEXKg4rK0UZYeoWBLY-RKG9LEMnmxvdOnEsKQ5qA/exec";
-/* ========================================================= */
 
-/* 蒐集工作項目：回傳「大類：內容」字串陣列 */
-function collectItems(){
-  var rows=document.querySelectorAll('#itemList .item-row');
+<script>
+/* ================= V20 工作日誌（雙模式）業務邏輯 ================= */
+
+/* ---- 雲端網址：部署好 V20 專用試算表後，把 /exec 網址填進這裡 ---- */
+var CLOUD_URL = "";
+
+var LIBS_READY = (typeof html2canvas!=='undefined' && typeof window.jspdf!=='undefined');
+
+/* ---- 狀態 ---- */
+var CUR_MODE = 'run';          // run / stop
+var PHOTOS = [];               // 共用照片 [{src,caption}]
+var PHOTO_SEQ = 0;
+
+/* ================= 模式切換 ================= */
+function setMode(m){
+  CUR_MODE = m;
+  var run = (m==='run');
+  document.getElementById('mRun').classList.toggle('active', run);
+  document.getElementById('mStop').classList.toggle('active', !run);
+  document.getElementById('runBox').style.display = run?'block':'none';
+  document.getElementById('stopBox').style.display = run?'none':'block';
+  var badge=document.getElementById('modeBadge');
+  badge.textContent = run?'運轉':'停機整修';
+  badge.className='mode-badge '+(run?'run':'stop');
+}
+
+/* ================= 日期（民國） ================= */
+function pad2(n){ return ('0'+n).slice(-2); }
+function toRocDate(iso){
+  if(!iso) return '';
+  var p=iso.split('-'); if(p.length<3) return '';
+  return (Number(p[0])-1911)+'年'+Number(p[1])+'月'+Number(p[2])+'日';
+}
+function rocForFile(iso){
+  if(!iso) return '';
+  var p=iso.split('-'); if(p.length<3) return '';
+  return (Number(p[0])-1911)+'-'+p[1]+'-'+p[2];
+}
+function updateDateShow(){
+  var v=document.getElementById('dateInput').value;
+  document.getElementById('dateShow').textContent = v?('民國 '+toRocDate(v)):'';
+}
+
+/* ================= 出勤人員 ================= */
+function getPeople(){
+  var box=document.getElementById('pplPick');
+  var list=[];
+  box.querySelectorAll('button.on').forEach(function(b){ list.push(b.getAttribute('data-name')); });
+  var extra=(document.getElementById('extraPeople').value||'').trim();
+  if(extra){ extra.split(/[、,，\s]+/).forEach(function(n){ n=n.trim(); if(n) list.push(n); }); }
+  return list;
+}
+function refreshPplCount(){
+  document.getElementById('pplCount').textContent='（'+getPeople().length+' 人）';
+}
+
+/* ================= 時間（30分一單位）+ 自動計算 ================= */
+function fillTimeOptions(sel){
+  if(!sel) return;
+  var html='<option value="">--:--</option>';
+  for(var h=0;h<24;h++){ for(var m=0;m<60;m+=30){ var t=pad2(h)+':'+pad2(m); html+='<option value="'+t+'">'+t+'</option>'; } }
+  sel.innerHTML=html;
+}
+function toMin(t){ var p=t.split(':'); return Number(p[0])*60+Number(p[1]); }
+function calcRunHr(){
+  var s=document.getElementById('startTime').value;
+  var e=document.getElementById('endTime').value;
+  var out=document.getElementById('runHr');
+  var perEl=document.getElementById('perHr');
+  var hrs=null;
+  if(s&&e){ var diff=toMin(e)-toMin(s); if(diff<0) diff+=1440; hrs=diff/60; out.value=hrs.toFixed(1)+' hr'; }
+  else { out.value='— hr'; }
+  var kg=Number(document.getElementById('output').value);
+  if(hrs && hrs>0 && kg>0){ perEl.value=Math.round(kg/hrs).toLocaleString()+' KG/hr'; }
+  else { perEl.value='— KG/hr'; }
+}
+
+/* ================= 停機原因（運轉模式） ================= */
+function addPause(reason){
+  var list=document.getElementById('pauseList');
+  var div=document.createElement('div');
+  div.className='sub-row';
+  div.innerHTML=
+    '<button class="del" type="button" onclick="this.parentNode.remove()">×</button>'+
+    '<div class="row2" style="margin-bottom:10px;">'+
+      '<div class="field" style="margin-bottom:0;"><label class="fld">原因</label><input type="text" class="p-reason" value="'+(reason||'').replace(/"/g,'&quot;')+'" placeholder="停機原因"></div>'+
+      '<div class="field" style="margin-bottom:0;max-width:110px;"><label class="fld">時數(hr)</label><input type="number" class="p-hr" inputmode="decimal" placeholder="0"></div>'+
+    '</div>'+
+    '<textarea class="p-note" placeholder="說明（選填）"></textarea>';
+  list.appendChild(div);
+}
+function collectPauses(){
   var out=[];
-  for(var i=0;i<rows.length;i++){
-    var txt=rows[i].querySelector('.item-content');
-    var content=txt?txt.value.trim():'';
-    if(content){ out.push(content); }
-  }
+  document.querySelectorAll('#pauseList .sub-row').forEach(function(r){
+    var reason=(r.querySelector('.p-reason').value||'').trim();
+    var hr=(r.querySelector('.p-hr').value||'').trim();
+    var note=(r.querySelector('.p-note').value||'').trim();
+    if(reason||hr||note) out.push({reason:reason,hr:hr,note:note});
+  });
   return out;
 }
 
-/* 把這次填寫的資料送到 Google 試算表 */
-function sendToCloud(){
-  if(!CLOUD_URL) return; // 未設定就跳過
-  try{
-    var items=collectItems();
-    var payload={
-      form: 'V20',
-      unit: document.getElementById('unitInput').value.trim(),
-      date: toRocDate(document.getElementById('dateInput').value),
-      dateISO: document.getElementById('dateInput').value,
-      count: (document.getElementById('countInput').value.trim()||String(people.length)),
-      people: people.slice(),
-      items: items,
-      note: document.getElementById('noteInput').value.trim(),
-      submittedAt: new Date().toISOString()
-    };
-    // no-cors + text/plain：避免預檢，Apps Script 最相容
-    fetch(CLOUD_URL, {
-      method:'POST',
-      mode:'no-cors',
-      headers:{'Content-Type':'text/plain;charset=utf-8'},
-      body: JSON.stringify(payload)
-    });
-  }catch(e){ /* 靜默失敗，不影響 PDF */ }
-}
-
-/* ---- 相依元件延後載入，避免載入失敗時整頁卡住 ---- */
-var LIBS_READY = true;
-function loadScript(src, cb){
-  var s = document.createElement('script');
-  s.src = src; s.onload = cb;
-  s.onerror = function(){ document.getElementById('loadwarn').style.display='block'; };
-  document.head.appendChild(s);
-}
-function loadLibs(){
-  loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', function(){
-    loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', function(){
-      LIBS_READY = true;
-    });
-  });
-}
-
-var people = [];
-var photos = [];
-
-function escapeHtml(s){
-  return (s||'').replace(/[&<>"]/g,function(c){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
-  });
-}
-
-/* 西元 YYYY-MM-DD → 民國 格式 */
-function toRocDate(val){
-  if(!val) return '';
-  var parts=val.split('-');
-  if(parts.length!==3) return val;
-  var y=parseInt(parts[0],10)-1911;
-  var m=parseInt(parts[1],10);
-  var d=parseInt(parts[2],10);
-  return y+'年'+m+'月'+d+'日';
-}
-/* 民國 檔名用（去掉年月日符號）*/
-function rocForFile(val){
-  if(!val) return '工作日誌';
-  var parts=val.split('-');
-  if(parts.length!==3) return val;
-  return (parseInt(parts[0],10)-1911)+'-'+parts[1]+'-'+parts[2];
-}
-function updateDateShow(){
-  var el=document.getElementById('dateShow');
-  var roc=toRocDate(document.getElementById('dateInput').value);
-  el.textContent = roc ? ('民國 '+roc) : '';
-}
-
-/* 依施作單位更新填寫畫面表頭 */
-function updatePageTitle(){
-  var u=document.getElementById('unitInput').value.trim();
-  document.getElementById('pageTitle').textContent = (u||'V20')+'工作日誌';
-}
-
-/* ---- 人員（下拉選單＋其他）---- */
-function addPerson(){
-  var sel = document.getElementById('personName');
-  var other = document.getElementById('personOther');
-  var v='';
-  if(sel.value==='__other__'){
-    v = other.value.trim();
-  } else {
-    v = sel.value.trim();
-  }
-  if(!v) return;
-  if(people.indexOf(v)===-1){ people.push(v); }
-  // 重置
-  sel.value=''; other.value=''; other.style.display='none';
-  renderPeople();
-}
-// 選「其他」時顯示輸入格
-function onPersonSelectChange(){
-  var sel=document.getElementById('personName');
-  var other=document.getElementById('personOther');
-  if(sel.value==='__other__'){
-    other.style.display='block'; other.focus();
-  } else {
-    other.style.display='none';
-  }
-}
-function removePerson(i){ people.splice(i,1); renderPeople(); }
-function renderPeople(){
-  var box = document.getElementById('peopleChips');
-  var html='';
-  for(var i=0;i<people.length;i++){
-    html += '<span class="chip">'+escapeHtml(people[i])+'<span data-rm="'+i+'">×</span></span>';
-  }
-  box.innerHTML = html;
-  document.getElementById('countInput').value = people.length || '';
-}
-
-/* ---- 工作項目 ---- */
-function addItem(val){
-  var list = document.getElementById('itemList');
-  var div = document.createElement('div');
-  div.className='item-row';
-  div.innerHTML =
-    '<div class="num"></div>'+
-    '<textarea class="item-content" placeholder="輸入工作項目內容">'+escapeHtml(val||'')+'</textarea>'+
-    '<button class="btn-del" type="button" data-delitem="1">×</button>';
+/* ================= 整修工項（停機模式） ================= */
+function addItem(name){
+  var list=document.getElementById('itemList');
+  var div=document.createElement('div');
+  div.className='sub-row';
+  div.innerHTML=
+    '<button class="del" type="button" onclick="this.parentNode.remove()">×</button>'+
+    '<input type="text" class="i-name" placeholder="工項名稱（例:更換破碎刀具）" value="'+(name||'').replace(/"/g,'&quot;')+'" style="font-weight:700;margin-bottom:10px;">'+
+    '<div class="status">'+
+      '<button class="stat-btn normal active" type="button" data-stat="normal">正常</button>'+
+      '<button class="stat-btn abn" type="button" data-stat="abnormal">異常</button>'+
+    '</div>'+
+    '<textarea class="i-desc" placeholder="說明（選填，可記錄狀況）"></textarea>';
   list.appendChild(div);
-  renumber();
+  bindStatus(div);
 }
-function renumber(){
-  var nums = document.querySelectorAll('#itemList .num');
-  for(var i=0;i<nums.length;i++){ nums[i].textContent = i+1; }
+function bindStatus(scope){
+  (scope||document).querySelectorAll('.status').forEach(function(s){
+    if(s.dataset.bound) return; s.dataset.bound='1';
+    s.querySelectorAll('.stat-btn').forEach(function(b){
+      b.addEventListener('click',function(){
+        s.querySelectorAll('.stat-btn').forEach(function(x){x.classList.remove('active');});
+        b.classList.add('active');
+      });
+    });
+  });
+}
+function collectItems(){
+  var out=[];
+  document.querySelectorAll('#itemList .sub-row').forEach(function(r){
+    var name=(r.querySelector('.i-name').value||'').trim();
+    var desc=(r.querySelector('.i-desc').value||'').trim();
+    var active=r.querySelector('.stat-btn.active');
+    var stat=active?active.getAttribute('data-stat'):'normal';
+    if(name||desc) out.push({content:name,status:stat,desc:desc});
+  });
+  return out;
 }
 
-/* ---- 照片 ---- */
-function addPhotos(input){
-  var files = Array.prototype.slice.call(input.files);
-  var pending = files.length;
-  if(!pending) return;
-  files.forEach(function(file){
-    var reader = new FileReader();
-    reader.onload = function(e){
-      var img = new Image();
-      img.onload = function(){
-        var max=1200, w=img.width, h=img.height;
-        if(w>max||h>max){ var r=Math.min(max/w,max/h); w=w*r; h=h*r; }
-        var c=document.createElement('canvas');
-        c.width=w; c.height=h;
-        c.getContext('2d').drawImage(img,0,0,w,h);
-        photos.push({src:c.toDataURL('image/jpeg',0.85),caption:''});
-        pending--; if(pending===0) renderPhotos();
+/* ================= 照片（共用） ================= */
+document.getElementById('photoInput').addEventListener('change', function(e){
+  var files=e.target.files; if(!files) return;
+  var remain=files.length;
+  for(var i=0;i<files.length;i++){
+    (function(file){
+      var reader=new FileReader();
+      reader.onload=function(ev){
+        shrinkImage(ev.target.result, function(src){
+          PHOTOS.push({id:(++PHOTO_SEQ), src:src, caption:''});
+          remain--; if(remain<=0) renderPhotos();
+        });
       };
-      img.onerror = function(){ pending--; if(pending===0) renderPhotos(); };
-      img.src=e.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-  input.value='';
-}
-function removePhoto(i){ photos.splice(i,1); renderPhotos(); }
-function movePhoto(i,dir){
-  var j=i+dir;
-  if(j<0||j>=photos.length) return;
-  var t=photos[i]; photos[i]=photos[j]; photos[j]=t;
-  renderPhotos();
+      reader.readAsDataURL(file);
+    })(files[i]);
+  }
+  e.target.value='';
+});
+function shrinkImage(dataURL, cb){
+  var img=new Image();
+  img.onload=function(){
+    var max=1280, w=img.width, h=img.height;
+    if(w>max||h>max){ if(w>h){ h=Math.round(h*max/w); w=max; } else { w=Math.round(w*max/h); h=max; } }
+    var c=document.createElement('canvas'); c.width=w; c.height=h;
+    c.getContext('2d').drawImage(img,0,0,w,h);
+    cb(c.toDataURL('image/jpeg',0.82));
+  };
+  img.onerror=function(){ cb(dataURL); };
+  img.src=dataURL;
 }
 function renderPhotos(){
-  var box=document.getElementById('photoList');
-  var html='';
-  for(var i=0;i<photos.length;i++){
-    var p=photos[i];
-    html += '<div class="photo-block">'+
-      '<img src="'+p.src+'">'+
-      '<div class="cap-row">'+
-        '<button class="btn-del" style="background:#eef4fb;color:#2d5a8c;border-color:#cfdcea" type="button" data-mv="-1" data-i="'+i+'">↑</button>'+
-        '<button class="btn-del" style="background:#eef4fb;color:#2d5a8c;border-color:#cfdcea" type="button" data-mv="1" data-i="'+i+'">↓</button>'+
-        '<input type="text" placeholder="照片說明" value="'+escapeHtml(p.caption)+'" data-cap="'+i+'">'+
-        '<button class="btn-del" type="button" data-rmphoto="'+i+'">×</button>'+
-      '</div>'+
-    '</div>';
-  }
-  box.innerHTML = html;
+  var box=document.getElementById('photoList'); box.innerHTML='';
+  PHOTOS.forEach(function(p,idx){
+    var div=document.createElement('div'); div.className='photo-block';
+    div.innerHTML='<img src="'+p.src+'">'+
+      '<div class="cap-row"><input type="text" placeholder="照片說明（選填）" value="'+(p.caption||'').replace(/"/g,'&quot;')+'" data-cap="'+idx+'">'+
+      '<button type="button" class="ph-del" data-del="'+idx+'">刪除</button></div>';
+    box.appendChild(div);
+  });
+  box.querySelectorAll('[data-cap]').forEach(function(inp){
+    inp.addEventListener('input',function(){ PHOTOS[Number(inp.getAttribute('data-cap'))].caption=inp.value; });
+  });
+  box.querySelectorAll('[data-del]').forEach(function(btn){
+    btn.addEventListener('click',function(){ PHOTOS.splice(Number(btn.getAttribute('data-del')),1); renderPhotos(); });
+  });
 }
 
-function clearAll(){
-  if(!confirm('確定要清空所有內容嗎？')) return;
-  people=[]; photos=[];
-  document.getElementById('itemList').innerHTML='';
-  document.getElementById('unitInput').value='V20';
-  document.getElementById('dateInput').value='';
-  document.getElementById('noteInput').value='';
-  renderPeople(); renderPhotos(); addItem(); updatePageTitle();
-  (function(){
-    var t=new Date();
-    var mm=('0'+(t.getMonth()+1)).slice(-2);
-    var dd=('0'+t.getDate()).slice(-2);
-    document.getElementById('dateInput').value=t.getFullYear()+'-'+mm+'-'+dd;
-    updateDateShow();
-  })();
-}
+/* ================= 共用小工具 ================= */
+function escapeHtml(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function nfmt(n){ n=Number(n); return isNaN(n)?'':n.toLocaleString(); }
 
-/* ---- 產生 PDF ---- */
+/* ================= 組 PDF 頁面（依模式） ================= */
 function buildSheet(){
-  var unit=document.getElementById('unitInput').value.trim()||'—';
-  var recTitle=(document.getElementById('unitInput').value.trim()||'V20')+'工作日誌';
   var date=toRocDate(document.getElementById('dateInput').value)||'—';
-  var count=document.getElementById('countInput').value.trim()||people.length||'—';
-  var note=document.getElementById('noteInput').value.trim();
-  var items=collectItems();
+  var shift=document.getElementById('shiftInput').value;
+  var filler=(document.getElementById('fillerInput').value||'').trim()||'—';
+  var people=getPeople();
+  var peopleStr=people.length?people.map(escapeHtml).join('、'):'—';
+  var note=(document.getElementById('noteInput').value||'').trim();
 
-  var itemsHtml = items.length ? '' : '<p>—</p>';
-  for(var k=0;k<items.length;k++){ itemsHtml += '<p>'+(k+1)+'. '+escapeHtml(items[k])+'</p>'; }
+  var modeLabel = (CUR_MODE==='run')?'運轉':'停機・整修';
+  var bodyHtml='';
 
-  var peopleStr = people.length ? people.map(escapeHtml).join('、') : '—';
-  var sheet=document.getElementById('sheet');
-  var titleUnit='V20';
-
-  // 把照片切成每 4 張一組
-  var groups=[];
-  for(var g=0; g<photos.length; g+=4){ groups.push(photos.slice(g,g+4)); }
-  if(groups.length===0){ groups.push([]); } // 無照片也給一組（顯示「—」）
-
-  // 產生一組 2×2 照片表格（不足補留白格）
-  function photoGridHtml(grp, isEmpty){
-    if(isEmpty){ return '<table class="ptbl"><tr><td class="photo-cell">—</td></tr></table>'; }
-    var cellsTop='', cellsBot='';
-    for(var k=0;k<4;k++){
-      var cellHtml;
-      if(k<grp.length){
-        var cap = grp[k].caption.trim()
-          ? '<div class="pcap">'+escapeHtml(grp[k].caption)+'</div>'
-          : '<div class="pcap">&nbsp;</div>';
-        cellHtml='<td class="pgrid-cell">'+cap+'<img src="'+grp[k].src+'"></td>';
-      } else {
-        cellHtml='<td class="pgrid-cell pgrid-empty"><div class="pcap">&nbsp;</div><div class="pemptybox"></div></td>';
-      }
-      if(k<2){ cellsTop+=cellHtml; } else { cellsBot+=cellHtml; }
-    }
-    return '<table class="pgrid"><tr>'+cellsTop+'</tr><tr>'+cellsBot+'</tr></table>';
+  if(CUR_MODE==='run'){
+    var output=document.getElementById('output').value;
+    var runHr=document.getElementById('runHr').value;
+    var perHr=document.getElementById('perHr').value;
+    var st=document.getElementById('startTime').value||'—';
+    var et=document.getElementById('endTime').value||'—';
+    var pauses=collectPauses();
+    var pauseHtml='';
+    if(pauses.length){
+      pauseHtml='<table class="mtbl"><tr><th>停機原因</th><th>時數(hr)</th><th>說明</th></tr>';
+      pauses.forEach(function(p){ pauseHtml+='<tr><td>'+escapeHtml(p.reason)+'</td><td style="text-align:center">'+escapeHtml(p.hr)+'</td><td>'+escapeHtml(p.note)+'</td></tr>'; });
+      pauseHtml+='</table>';
+    } else { pauseHtml='<p>無</p>'; }
+    bodyHtml=
+      '<table class="itbl">'+
+        '<tr><td>處理量：'+escapeHtml(nfmt(output)||'—')+' KG</td><td>每小時平均：'+escapeHtml(perHr)+'</td></tr>'+
+        '<tr><td>啟動時間：'+escapeHtml(st)+'　停止時間：'+escapeHtml(et)+'</td><td>運轉時數：'+escapeHtml(runHr)+'</td></tr>'+
+      '</table>'+
+      '<div class="sec-title">停機原因</div>'+pauseHtml;
+  } else {
+    var items=collectItems();
+    var itemsHtml='';
+    if(items.length){
+      itemsHtml='<table class="mtbl"><tr><th>項次</th><th>工項</th><th>狀態</th><th>說明</th></tr>';
+      items.forEach(function(it,i){
+        var tag=(it.status==='abnormal')?'<b style="color:#b00">異常</b>':'正常';
+        itemsHtml+='<tr><td style="text-align:center">'+(i+1)+'</td><td>'+escapeHtml(it.content)+'</td><td style="text-align:center">'+tag+'</td><td>'+escapeHtml(it.desc)+'</td></tr>';
+      });
+      itemsHtml+='</table>';
+    } else { itemsHtml='<p>—</p>'; }
+    bodyHtml='<div class="sec-title">整修 / 作業工項</div>'+itemsHtml;
   }
 
-  // 第一頁：基本資訊 + 工作項目 + 第一組照片
-  var noPhotos = (photos.length===0);
-  var pagesHtml =
+  var page1=
     '<div class="pdf-page"><div class="doc">'+
-      '<h2><span class="cohdr">大藤循環股份有限公司</span><br>'+escapeHtml(recTitle)+'</h2>'+
-      '<table>'+
-        '<tr><td>施作單位：'+escapeHtml(unit)+'</td></tr>'+
-        '<tr><td>工作日期：'+escapeHtml(date)+'　　出勤人數：'+escapeHtml(String(count))+' 人</td></tr>'+
-        '<tr><td>出勤人員：'+peopleStr+'</td></tr>'+
-        '<tr><td class="items"><b>工作項目：</b>'+itemsHtml+'</td></tr>'+
-        (note?'<tr><td><b>備註：</b>'+escapeHtml(note)+'</td></tr>':'')+
-        '<tr><td class="th">工作照片</td></tr>'+
-        '<tr><td class="photo-wrap">'+photoGridHtml(groups[0], noPhotos)+'</td></tr>'+
+      '<h2><span class="cohdr">大藤循環股份有限公司</span><br>V20 工作日誌（'+modeLabel+'）</h2>'+
+      '<table class="itbl">'+
+        '<tr><td>作業日期：'+escapeHtml(date)+'</td><td>班別：'+escapeHtml(shift)+'</td></tr>'+
+        '<tr><td colspan="2">填表人：'+escapeHtml(filler)+'</td></tr>'+
+        '<tr><td colspan="2">出勤人員（'+people.length+' 人）：'+peopleStr+'</td></tr>'+
       '</table>'+
+      bodyHtml+
+      (note?'<div class="sec-title">備註</div><p>'+escapeHtml(note)+'</p>':'')+
     '</div></div>';
 
-  // 後續頁：每頁一組四張照片
-  for(var gi=1; gi<groups.length; gi++){
-    pagesHtml +=
-      '<div class="pdf-page"><div class="doc">'+
-        '<h2><span class="cohdr">大藤循環股份有限公司</span><br>'+escapeHtml(recTitle)+'（照片續）</h2>'+
-        '<table>'+
-          '<tr><td class="th">工作照片</td></tr>'+
-          '<tr><td class="photo-wrap">'+photoGridHtml(groups[gi], false)+'</td></tr>'+
-        '</table>'+
-      '</div></div>';
+  // 照片頁：4 張一頁
+  var photoPages='';
+  for(var g=0; g<PHOTOS.length; g+=4){
+    photoPages+='<div class="pdf-page"><div class="doc"><div class="th-sec">現場照片</div><div class="photo-grid">';
+    for(var j=g;j<Math.min(g+4,PHOTOS.length);j++){
+      photoPages+='<div class="pcell"><img src="'+PHOTOS[j].src+'"><div class="pcap">'+escapeHtml(PHOTOS[j].caption||'')+'</div></div>';
+    }
+    photoPages+='</div></div></div>';
   }
 
-  sheet.innerHTML = pagesHtml;
+  var sheet=document.getElementById('sheet');
+  sheet.innerHTML=page1+photoPages;
   return sheet;
 }
 
-function exportPDF(){
-  if(!LIBS_READY){
-    document.getElementById('loadwarn').style.display='block';
-    alert('PDF 元件尚未載入完成，請確認網路連線後稍候再試。');
-    return;
-  }
-  var btn=document.getElementById('pdfBtn');
-  btn.textContent='產生中…'; btn.disabled=true;
-  var sheet=buildSheet();
-  setTimeout(function(){
-    renderPages(sheet).then(function(canvases){
-      window._logCanvases = canvases;
-      // 預覽顯示
-      var wrap=document.getElementById('pvMulti');
-      wrap.innerHTML='';
-      for(var i=0;i<canvases.length;i++){
-        var im=document.createElement('img');
-        im.src=canvases[i].toDataURL('image/jpeg',0.9);
-        im.style.width='100%'; im.style.display='block'; im.style.marginBottom='10px';
-        im.style.border='1px solid #ccc';
-        wrap.appendChild(im);
-      }
-      // 預先把 PDF 準備好，讓「確定轉出」能立即分享（iOS 相容）
-      var built=buildPdfBlob(canvases);
-      window._logPdfBlob=built.blob;
-      window._logPdfName=built.fileName;
-      document.getElementById('previewModal').style.display='block';
-      document.body.style.overflow='hidden';
-      btn.textContent='輸出 PDF'; btn.disabled=false;
-    }).catch(function(e){
-      alert('產生預覽時發生問題，請再試一次。');
-      btn.textContent='輸出 PDF'; btn.disabled=false;
-    });
-  },300);
-}
-
-// 由已渲染的每頁 canvas 組成 PDF blob
-function buildPdfBlob(canvases){
-  var jsPDF=window.jspdf.jsPDF;
-  var pdf=new jsPDF('p','mm','a4');
-  var pw=210, ph=297;
-  for(var i=0;i<canvases.length;i++){
-    var c=canvases[i];
-    var imgData=c.toDataURL('image/jpeg',0.92);
-    var imgH=c.height*pw/c.width;
-    var drawH=imgH, drawW=pw, drawX=0, drawY=0;
-    if(imgH>ph){ drawH=ph; drawW=c.width*ph/c.height; drawX=(pw-drawW)/2; }
-    if(i>0){ pdf.addPage(); }
-    pdf.addImage(imgData,'JPEG',drawX,drawY,drawW,drawH);
-  }
-  var dateStr=rocForFile(document.getElementById('dateInput').value).replace(/[\/\\:*?"<>|]/g,'');
-  return { blob: pdf.output('blob'), fileName: ((document.getElementById('unitInput').value.trim()||'V20')+'工作日誌_')+dateStr+'.pdf' };
-}
-
-// 逐頁渲染：每個 .pdf-page 各自畫成一張 canvas
+/* ================= 渲染 / 輸出 PDF ================= */
 function renderPages(sheet){
-  var pages=sheet.querySelectorAll('.pdf-page');
-  var tasks=[];
-  for(var i=0;i<pages.length;i++){
-    (function(el){
-      tasks.push(html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#fff'}));
-    })(pages[i]);
-  }
+  var pages=sheet.querySelectorAll('.pdf-page'); var tasks=[];
+  for(var i=0;i<pages.length;i++){ (function(el){ tasks.push(html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#fff'})); })(pages[i]); }
   return Promise.all(tasks);
 }
-
-// 關閉預覽、返回修改
-function closePreview(){
-  document.getElementById('previewModal').style.display='none';
-  document.body.style.overflow='';
+function buildPdfBlob(canvases){
+  var jsPDF=window.jspdf.jsPDF;
+  var pdf=new jsPDF('p','mm','a4'); var pw=210, ph=297;
+  for(var i=0;i<canvases.length;i++){
+    var c=canvases[i]; var imgData=c.toDataURL('image/jpeg',0.9);
+    var imgH=c.height*pw/c.width; var drawH=imgH, drawW=pw, drawX=0;
+    if(imgH>ph){ drawH=ph; drawW=c.width*ph/c.height; drawX=(pw-drawW)/2; }
+    if(i>0) pdf.addPage();
+    pdf.addImage(imgData,'JPEG',drawX,0,drawW,drawH);
+  }
+  var dateStr=rocForFile(document.getElementById('dateInput').value).replace(/[\/\\:*?"<>|]/g,'');
+  var filler=((document.getElementById('fillerInput')||{}).value||'').trim().replace(/[\/\\:*?"<>|\s]/g,'');
+  var modeStr=(CUR_MODE==='run')?'運轉':'整修';
+  var fillerPart=filler?('_'+filler):'';
+  return { blob: pdf.output('blob'), fileName: 'V20工作日誌_'+modeStr+fillerPart+'_'+dateStr+'.pdf' };
 }
-
-// 按「確定轉出」：立即分享預先做好的 PDF（iOS 相容），再送雲端
+function exportPDF(){
+  if(!LIBS_READY){ document.getElementById('loadwarn').style.display='block'; alert('PDF 元件尚未載入完成，請確認網路連線後稍候再試。'); return; }
+  var btn=document.getElementById('pdfBtn');
+  var restore=function(){ btn.textContent='輸出 PDF'; btn.disabled=false; };
+  btn.textContent='產生中…'; btn.disabled=true;
+  var sheet=buildSheet();
+  var timed=false;
+  var guard=setTimeout(function(){ timed=true; restore(); alert('產生 PDF 時間過長，可能照片太多或網路不穩，請減少照片或重新整理再試。'); },20000);
+  setTimeout(function(){
+    renderPages(sheet).then(function(canvases){
+      if(timed) return; clearTimeout(guard);
+      var wrap=document.getElementById('pvMulti'); wrap.innerHTML='';
+      for(var i=0;i<canvases.length;i++){ var im=document.createElement('img'); im.src=canvases[i].toDataURL('image/jpeg',0.9); im.style.width='100%'; im.style.display='block'; im.style.marginBottom='10px'; im.style.border='1px solid #ccc'; wrap.appendChild(im); }
+      var built=buildPdfBlob(canvases);
+      window._v20PdfBlob=built.blob; window._v20PdfName=built.fileName;
+      document.getElementById('previewModal').style.display='flex';
+      document.body.style.overflow='hidden';
+      restore();
+    }).catch(function(e){ if(timed) return; clearTimeout(guard); restore(); alert('產生預覽時發生問題：'+(e&&e.message?e.message:e)+'\n請重新整理頁面後再試。'); });
+  },300);
+}
+function closePreview(){ document.getElementById('previewModal').style.display='none'; document.body.style.overflow=''; }
 function confirmExport(){
-  var blob = window._logPdfBlob;
-  var fileName = window._logPdfName || '工作日誌.pdf';
+  var blob=window._v20PdfBlob; var fileName=window._v20PdfName||'V20工作日誌.pdf';
   if(!blob){ closePreview(); return; }
   var goBtn=document.getElementById('pvGo');
-
-  var file=null;
-  try{ file=new File([blob],fileName,{type:'application/pdf'}); }catch(e){ file=null; }
-
-  var done=function(){
-    goBtn.textContent='確定轉出'; goBtn.disabled=false;
-    closePreview();
-    // 分享動作完成後才送雲端，避免拖慢分享視窗
-    try{ sendToCloud(); }catch(e){}
-  };
-
-  // 立即呼叫分享（緊接使用者點擊，iOS 才會顯示分享視窗含 LINE）
+  var file=null; try{ file=new File([blob],fileName,{type:'application/pdf'}); }catch(e){ file=null; }
+  var done=function(){ goBtn.textContent='確定轉出'; goBtn.disabled=false; closePreview(); try{ sendToCloud(); }catch(e){} };
   if(file && navigator.canShare && navigator.canShare({files:[file]})){
-    navigator.share({files:[file],title:fileName})
-      .then(done)
-      .catch(function(){ fallbackDownload(blob,fileName); done(); });
-  } else {
-    fallbackDownload(blob,fileName);
-    done();
-  }
+    navigator.share({files:[file],title:fileName}).then(done).catch(function(){ fallbackDownload(blob,fileName); done(); });
+  } else { fallbackDownload(blob,fileName); done(); }
 }
-
 function fallbackDownload(blob,fileName){
-  var url=URL.createObjectURL(blob);
-  var a=document.createElement('a');
-  a.href=url; a.download=fileName;
-  document.body.appendChild(a); a.click();
-  document.body.removeChild(a);
+  var url=URL.createObjectURL(blob); var a=document.createElement('a');
+  a.href=url; a.download=fileName; document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(function(){ URL.revokeObjectURL(url); },4000);
 }
 
-/* ---- 事件綁定 ---- */
-document.getElementById('addPersonBtn').addEventListener('click', addPerson);
-document.getElementById('personName').addEventListener('change', onPersonSelectChange);
-document.getElementById('personOther').addEventListener('keydown', function(e){
-  if(e.key==='Enter'){ addPerson(); e.preventDefault(); }
-});
-document.getElementById('peopleChips').addEventListener('click', function(e){
-  var rm=e.target.getAttribute('data-rm');
-  if(rm!==null) removePerson(parseInt(rm,10));
-});
-document.getElementById('addItemBtn').addEventListener('click', function(){ addItem(); });
-document.getElementById('itemList').addEventListener('click', function(e){
-  if(e.target.getAttribute('data-delitem')){ e.target.parentElement.remove(); renumber(); }
-});
-document.getElementById('photoInput').addEventListener('change', function(){ addPhotos(this); });
-document.getElementById('photoList').addEventListener('click', function(e){
-  var mv=e.target.getAttribute('data-mv');
-  var rmp=e.target.getAttribute('data-rmphoto');
-  if(mv!==null && e.target.getAttribute('data-i')!==null){ movePhoto(parseInt(e.target.getAttribute('data-i'),10), parseInt(mv,10)); }
-  else if(rmp!==null){ removePhoto(parseInt(rmp,10)); }
-});
-document.getElementById('photoList').addEventListener('input', function(e){
-  var cap=e.target.getAttribute('data-cap');
-  if(cap!==null){ photos[parseInt(cap,10)].caption=e.target.value; }
-});
-document.getElementById('clearBtn').addEventListener('click', clearAll);
-document.getElementById('pdfBtn').addEventListener('click', exportPDF);
-document.getElementById('pvGo').addEventListener('click', confirmExport);
-document.getElementById('pvBack').addEventListener('click', closePreview);
-document.getElementById('dateInput').addEventListener('change', updateDateShow);
-document.getElementById('unitInput').addEventListener('input', updatePageTitle);
+/* ================= 送雲端（依模式帶不同 payload） ================= */
+function sendToCloud(){
+  if(!CLOUD_URL) return;
+  var base={
+    mode: CUR_MODE,
+    date: toRocDate(document.getElementById('dateInput').value),
+    dateISO: document.getElementById('dateInput').value,
+    shift: document.getElementById('shiftInput').value,
+    filler: (document.getElementById('fillerInput').value||'').trim(),
+    people: getPeople(),
+    note: (document.getElementById('noteInput').value||'').trim(),
+    photoCount: PHOTOS.length,
+    submittedAt: new Date().toISOString()
+  };
+  if(CUR_MODE==='run'){
+    base.output = document.getElementById('output').value;
+    base.start = document.getElementById('startTime').value;
+    base.end = document.getElementById('endTime').value;
+    base.runHr = document.getElementById('runHr').value.replace(' hr','');
+    base.perHr = document.getElementById('perHr').value.replace(' KG/hr','');
+    base.pauses = collectPauses();
+  } else {
+    base.items = collectItems();
+  }
+  try{
+    fetch(CLOUD_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(base) });
+  }catch(e){}
+}
 
-/* ---- 啟動 ---- */
-addItem();
-updatePageTitle();
-// 預設帶入今天
+/* ================= 清空 ================= */
+function clearAll(){
+  if(!confirm('確定清空所有內容？')) return;
+  document.getElementById('fillerInput').value='';
+  document.getElementById('extraPeople').value='';
+  document.getElementById('pplPick').querySelectorAll('button.on').forEach(function(b){ b.classList.remove('on'); });
+  refreshPplCount();
+  document.getElementById('output').value='';
+  document.getElementById('startTime').value='';
+  document.getElementById('endTime').value='';
+  calcRunHr();
+  document.getElementById('pauseList').innerHTML='';
+  document.getElementById('itemList').innerHTML='';
+  document.getElementById('noteInput').value='';
+  PHOTOS=[]; renderPhotos();
+  setToday();
+  addPause(''); addItem('');
+}
+
+/* ================= 事件綁定 ================= */
+document.getElementById('pdfBtn').addEventListener('click', exportPDF);
+document.getElementById('clearBtn').addEventListener('click', clearAll);
+document.getElementById('pvBack').addEventListener('click', closePreview);
+document.getElementById('pvGo').addEventListener('click', confirmExport);
+document.getElementById('dateInput').addEventListener('change', updateDateShow);
+document.getElementById('extraPeople').addEventListener('input', refreshPplCount);
 (function(){
-  var t=new Date();
-  var mm=('0'+(t.getMonth()+1)).slice(-2);
-  var dd=('0'+t.getDate()).slice(-2);
-  document.getElementById('dateInput').value=t.getFullYear()+'-'+mm+'-'+dd;
-  updateDateShow();
+  var pick=document.getElementById('pplPick');
+  pick.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click',function(){ b.classList.toggle('on'); refreshPplCount(); });
+  });
 })();
-/* libs inlined, no external load */
+
+/* ================= 啟動 ================= */
+function setToday(){
+  var t=new Date();
+  document.getElementById('dateInput').value=t.getFullYear()+'-'+pad2(t.getMonth()+1)+'-'+pad2(t.getDate());
+  updateDateShow();
+}
+fillTimeOptions(document.getElementById('startTime'));
+fillTimeOptions(document.getElementById('endTime'));
+setToday();
+addPause('');   // 運轉模式預設帶一列停機原因
+addItem('');    // 停機模式預設帶一列工項
+setMode('run');
 </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>機具維修記錄表</title>
+<title>移動機具維修紀錄表</title>
 <style>
   :root{
     --ink:#1a2332;
@@ -50,7 +50,7 @@
     border-left:4px solid var(--amber);padding-left:10px;
   }
   label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px;}
-  input[type=text],input[type=date],input[type=number],textarea,select{
+  input[type=text],input[type=date],input[type=time],input[type=number],textarea,select{
     width:100%;border:1.5px solid var(--line);border-radius:10px;
     padding:12px;font-size:16px;font-family:inherit;color:var(--ink);
     background:#fbfcfd;box-sizing:border-box;max-width:100%;
@@ -220,6 +220,11 @@
   }
   #sheet .pgrid-cell img{width:100%;height:252px;display:block;object-fit:contain;background:#fff;padding:6px;box-sizing:border-box;}
   #sheet .pgrid-empty{background:#fff;}
+  #sheet .pgrid-cell.psmall{height:auto;}
+  #sheet .pgrid-cell.psmall img{height:215px;}
+  #sheet .pgrid-cell.psmall .pemptybox{height:215px;}
+  #sheet .pgrid-cell.psingle{width:100%;}
+  #sheet .pgrid-cell.psingle img{height:300px;width:auto;max-width:100%;margin:0 auto;}
   #sheet .pgrid-empty .pcap{background:#fff;color:#fff;}
   #sheet .pemptybox{height:252px;background:#fff;}
   #sheet .items p{margin:0 0 6px;}
@@ -273,90 +278,230 @@
     letter-spacing:1px;cursor:pointer;
   }
   .pv-go:active{background:#d8901f;}
-  #sheet h2 .cohdr{display:block;font-size:17px;font-weight:700;letter-spacing:1px;margin-bottom:6px;color:#000;}
+
+  /* ===== 提示訊息 ===== */
+  #toast{
+    position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:200;
+    background:#1e3d5f;color:#fff;padding:12px 18px;border-radius:12px;
+    font-size:15px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25);
+    display:none;max-width:calc(100% - 32px);text-align:center;
+  }
+  .photo-add.dragover{background:#dfeaf6;border-style:solid;}
+  .desk-only{display:none;}
+  .content-wrap{display:flex;gap:6px;align-items:stretch;}
+  .content-wrap .item-content{flex:1;min-width:0;}
+  .pick-btn{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:4px;
+    padding:0 12px;border:1.5px solid var(--steel);border-radius:10px;background:#eef4fb;
+    color:var(--steel);font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;}
+  .pick-btn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;
+    font-size:16px;-webkit-appearance:menulist;appearance:auto;}
+  .time-row>div{flex:1 1 calc(50% - 6px) !important;min-width:0;}
+  input[type=time]{-webkit-appearance:none;appearance:none;min-height:48px;text-align:left;}
+  .time-note{font-size:12.5px;font-weight:600;color:var(--steel);margin-top:6px;min-height:18px;}
+  .time-note.warn{color:#b26a00;}
+  #sheet .serial-no{text-align:right;font-size:14px;font-weight:700;margin:-14px 0 8px;letter-spacing:.5px;}
+  #sheet .serial-no.tmp{color:#8a5a00;}
+  #sentBar{position:fixed;left:0;right:0;bottom:84px;z-index:120;display:none;padding:0 12px;}
+  #sentBar .in{max-width:640px;margin:0 auto;background:#1f6b3a;color:#fff;border-radius:12px;padding:12px 14px;
+    box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:15px;font-weight:600;display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  #sentBar.warn .in{background:#8a5a00;}
+  #sentBar .msg{flex:1 1 200px;line-height:1.5;}
+  #sentBar button{border:none;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:700;cursor:pointer;}
+  #sentBar .b-new{background:#fff;color:#1f6b3a;}
+  #sentBar .b-close{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7);}
+  .serial-show{margin-top:8px;font-size:13px;font-weight:700;color:var(--steel);display:none;}
+  .reload-field{background:#f4f7fb;border:1px dashed #b9c6d6;border-radius:10px;padding:10px 12px;}
+  .ocr-card{border:2px solid #9cc3ea;background:linear-gradient(180deg,#f2f8ff,#fff);}
+  .ocr-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;padding:14px 12px;border-radius:12px;background:var(--steel);color:#fff;font-size:17px;font-weight:800;cursor:pointer;border:0;}
+  .ocr-btn.busy{opacity:.7;pointer-events:none;}
+  .ocr-status{margin-top:10px;font-size:14px;line-height:1.6;display:none;border-radius:10px;padding:10px 12px;}
+  .ocr-status.ok{display:block;background:#eef8ef;border:1px solid #9fd0a4;}
+  .ocr-status.warn{display:block;background:#fff8e6;border:1px solid #e8c56a;}
+  .ocr-status.err{display:block;background:#fdecec;border:1px solid #e5a3a3;}
+  .ocr-status.busy{display:block;background:#f4f7fb;border:1px solid #c6d3e2;}
+  .ocr-status ul{margin:6px 0 0 18px;padding:0;}
+  .ai-check{background:#fff3c4 !important;border-color:#e0a030 !important;}
+  .reload-row{display:flex;gap:8px;}
+  .reload-row input{flex:1;min-width:0;}
+  .reload-row button{flex:0 0 auto;padding:0 18px;border:0;border-radius:8px;background:var(--steel,#3b5b7a);color:#fff;font-weight:700;font-size:15px;cursor:pointer;}
+  .reload-row button:disabled{opacity:.6;}
+  .reload-on{border-color:#e0a030 !important;background:#fff8e6 !important;}
+  .seg{display:flex;gap:8px;}
+  .seg label{flex:1;margin:0;cursor:pointer;}
+  .seg input{position:absolute;opacity:0;pointer-events:none;}
+  .seg span{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 6px;
+    border:1.5px solid var(--line);border-radius:10px;background:#fbfcfd;color:var(--ink);
+    font-size:15px;font-weight:700;text-align:center;line-height:1.3;}
+  .seg input:checked+span{background:var(--steel);border-color:var(--steel);color:#fff;}
+  .seg input:focus-visible+span{outline:2px solid var(--amber);outline-offset:2px;}
+  .field.need .seg span{border-color:#e0a030;background:#fff8e6;}
+  #sheet .htbl .h-method{width:78px;text-align:center;white-space:nowrap;}
+  .hist-status{margin-top:8px;font-size:13px;font-weight:600;color:var(--steel);
+    background:#eef4fb;border:1px solid #cfdcea;border-radius:10px;padding:8px 12px;display:none;line-height:1.55;}
+  .hist-status.err{color:#8a5a00;background:#fff8e6;border-color:#e8cf8a;}
+  .hist-status .rep-tag{display:inline-block;background:#ffe2b8;color:#7a4300;border-radius:6px;padding:0 6px;margin:2px 4px 0 0;font-size:12.5px;}
+  #sheet .mtbl td.rep{background:#ffe2b8;font-weight:700;}
+  #sheet .htbl td{font-size:12.5px;padding:6px 7px;}
+  #sheet .htbl .h-date{width:78px;text-align:center;white-space:nowrap;}
+  #sheet .htbl .h-gap{width:66px;text-align:right;white-space:nowrap;}
+  #sheet .hsec{margin:16px 0 6px;font-size:15px;}
+  #sheet .hsec-n{font-size:13px;margin-left:6px;}
+  #sheet .hsec-f{font-size:13.5px;margin-top:3px;}
+  .item-freq{grid-column:1 / -1;font-size:12.5px;font-weight:600;color:var(--steel);background:#eef4fb;border-radius:8px;padding:6px 10px;display:none;line-height:1.5;}
+  .item-freq.first{color:#6b7684;background:#f3f5f8;}
+  #sheet .htbl .h-time{width:122px;text-align:center;white-space:nowrap;}
+  #sheet .htbl .h-amt{width:66px;text-align:right;}
+  #sheet .htbl .h-reason{width:112px;}
+  #sheet .htbl .h-vendor{width:72px;}
+  #sheet .htbl .h-mh{width:56px;text-align:right;}
+  #sheet .htbl tr.rec-start td{border-top:2px solid #000;}
+  #sheet .hsum td{font-size:14px;}
+  #sheet .hlegend{font-size:12.5px;margin-top:8px;}
+  #sheet .hlegend i{display:inline-block;width:14px;height:12px;background:#ffe2b8;border:1px solid #000;vertical-align:-1px;margin-right:4px;}
+
+  /* ===== 電腦版（寬螢幕）===== */
+  @media (min-width:900px){
+    body{padding-bottom:100px;}
+    #sentBar{bottom:96px;}
+    #sentBar .in{max-width:1032px;}
+    header{padding:18px 24px;}
+    header .eyebrow,header h1{max-width:1080px;margin-left:auto;margin-right:auto;}
+    .wrap{max-width:1080px;padding:24px;}
+    .card{padding:20px 24px;margin-bottom:18px;}
+    .actionbar .inner{max-width:1032px;justify-content:flex-end;}
+    .actionbar .btn-primary{flex:0 0 280px;}
+    .actionbar .btn-ghost{flex:0 0 120px;}
+    button,label.photo-add,select{cursor:pointer;}
+    .btn-primary:hover,.pv-go:hover{background:#f0b04f;}
+    .btn-ghost:hover,.pv-back:hover,.btn-add:hover,.photo-add:hover{background:#eef4fb;}
+    .btn-del:hover{filter:brightness(.95);}
+
+    /* 基本資訊：左右兩欄 */
+    .card-info{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;row-gap:16px;}
+    .card-info .card-title{grid-column:1 / -1;margin-bottom:0;}
+    .card-info .field{margin-bottom:0;}
+    .card-info .row{flex-wrap:nowrap;}
+    .card-info .row>div{flex:1 1 0;}
+    .card-info .time-field{grid-column:1 / -1;}
+    .time-row>div{flex:1 1 0 !important;}
+
+    /* 維修項目：一列排開 */
+    .item-row{margin-bottom:12px;padding-bottom:12px;border-bottom:1px dashed var(--line);}
+    .item-body{display:grid;grid-template-columns:minmax(220px,2fr) 2.4fr 2fr;gap:10px;align-items:end;}
+    .item-body textarea,.item-body .item-content{min-height:44px;height:44px;padding:10px 12px;font-size:15px;}
+    .item-body .content-wrap{min-width:0;}
+    .pick-btn{height:44px;}
+    .item-body .cost-row{gap:8px;}
+
+    /* 照片：多欄格狀 */
+    #photoList{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:14px;}
+    #photoList .photo-block{margin-bottom:0;}
+    #photoList .photo-block img{height:200px;max-height:none;}
+    .mob-only{display:none;}
+    .desk-only{display:inline;}
+
+    .pv-box{max-width:860px;}
+    #toast{bottom:110px;}
+  }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="eyebrow">大藤循環股份有限公司</div>
-  <h1 id="pageTitle">能源維修記錄表</h1>
+  <div class="eyebrow">V20 · MAINTENANCE RECORD</div>
+  <h1 id="pageTitle">移動機具維修紀錄表</h1>
 </header>
 
 <div class="wrap">
 
   <div class="loadwarn" id="loadwarn">
-    PDF 元件仍在載入中，若一直無法輸出，請確認手機有連上網路，然後重新整理頁面。
+    PDF 元件仍在載入中，若一直無法輸出，請確認裝置有連上網路，然後重新整理頁面。
   </div>
 
-  <div class="card">
+  <div class="card ocr-card">
+    <div class="card-title">上傳單據自動帶入</div>
+    <label class="ocr-btn" id="ocrBtn" for="ocrInput">📷 拍照／選擇報價單、送貨單</label>
+    <input type="file" id="ocrInput" accept="image/*,application/pdf" multiple style="display:none">
+    <div class="hint" style="margin-top:8px;">可一次選多張（例如報價單＋手寫單），也可選 PDF。AI 會讀出日期、機具、品項和<b>未稅</b>金額，自動填入下方表單；<b>帶入後請逐欄確認</b>，黃色欄位要特別檢查。</div>
+    <div class="ocr-status" id="ocrStatus"></div>
+  </div>
+
+  <div class="card card-info">
     <div class="card-title">基本資訊</div>
+    <div class="field reload-field">
+      <label>修改／重出舊單（輸入流水號）</label>
+      <div class="reload-row">
+        <input type="text" id="reloadInput" placeholder="例如 34-115-0003" autocomplete="off" inputmode="text">
+        <button type="button" id="reloadBtn">叫出</button>
+      </div>
+      <div class="hint" id="reloadHint">新單不用填。要修改已送出的單時，輸入流水號叫出來，改完再按「輸出 PDF」。</div>
+    </div>
     <div class="field">
-      <label>施作單位</label>
-      <input type="text" id="unitInput" list="unitList" value="能源" placeholder="下拉選擇或自行輸入">
-      <datalist id="unitList">
-        <option value="能源"></option>
-        <option value="V20"></option>
-      </datalist>
+      <label>請購/修單位</label>
+      <select id="unitInput">
+        <option value="MT">MT</option>
+        <option value="V20" selected>V20</option>
+        <option value="M05">M05</option>
+        <option value="廢水">廢水</option>
+        <option value="工安">工安</option>
+        <option value="總務">總務</option>
+        <option value="__other__">✏️ 其他（自行輸入）</option>
+      </select>
+      <input type="text" id="unitOther" placeholder="輸入請購/修單位" style="display:none;margin-top:8px;">
     </div>
     <div class="field">
       <label>機具編號</label>
       <select id="machineInput">
         <option value="">請選擇機具</option>
+        <option value="07" data-name="堆高機(長臂) 豐田3噸">07 · 堆高機(長臂) 豐田3噸</option>
         <option value="01" data-name="堆高機 3噸">01 · 堆高機 3噸</option>
+        <option value="06" data-name="山貓(含斗及掃地機)">06 · 山貓(含斗及掃地機)</option>
+        <option value="08" data-name="堆高機">08 · 堆高機</option>
+        <option value="09" data-name="堆高機 4T">09 · 堆高機 4T</option>
         <option value="12" data-name="堆高機 3噸">12 · 堆高機 3噸</option>
         <option value="16" data-name="鏟土機(長手) TCM 2.3噸">16 · 鏟土機(長手) TCM 2.3噸</option>
         <option value="17" data-name="VCM鏟土機">17 · VCM鏟土機</option>
         <option value="21" data-name="鏟土機 小松WA100">21 · 鏟土機 小松WA100</option>
+        <option value="22" data-name="環抱機">22 · 環抱機</option>
         <option value="23" data-name="堆高機 3噸">23 · 堆高機 3噸</option>
+        <option value="24" data-name="堆高機 TOYOTA 3T">24 · 堆高機 TOYOTA 3T</option>
         <option value="25" data-name="怪手70型">25 · 怪手70型</option>
         <option value="26" data-name="怪手120型">26 · 怪手120型</option>
         <option value="27" data-name="山貓">27 · 山貓</option>
         <option value="28" data-name="堆高機 3噸">28 · 堆高機 3噸</option>
         <option value="29" data-name="TCM鏟土機">29 · TCM鏟土機</option>
         <option value="30" data-name="五十鈴 3.5T">30 · 五十鈴 3.5T</option>
+        <option value="31" data-name="堆高機(台勵福) 3T">31 · 堆高機(台勵福) 3T</option>
+        <option value="32" data-name="堆高機 4.5T 平夾">32 · 堆高機 4.5T 平夾</option>
         <option value="33" data-name="15T夾子車">33 · 15T夾子車</option>
         <option value="34" data-name="V20 破碎機">34 · V20 破碎機</option>
         <option value="35" data-name="鏟土機">35 · 鏟土機</option>
         <option value="__other__">✏️ 其他（自行輸入）</option>
       </select>
       <input type="text" id="machineOther" placeholder="輸入機具編號／名稱" style="display:none;margin-top:8px;">
+      <div class="hist-status" id="histStatus"></div>
     </div>
-    <div class="field">
-      <label>出勤人員</label>
-      <div class="people-input">
-        <select id="personName">
-          <option value="">請選擇人員</option>
-          <option value="楊順益">楊順益</option>
-          <option value="楊伯中">楊伯中</option>
-          <option value="黎文寶">黎文寶</option>
-          <option value="阮文全">阮文全</option>
-          <option value="鄭嵩澤">鄭嵩澤</option>
-          <option value="卡利托">卡利托</option>
-          <option value="傑柏森">傑柏森</option>
-          <option value="__other__">✏️ 其他（自行輸入）</option>
-        </select>
-        <button id="addPersonBtn" type="button">加入</button>
+    <div class="field" id="methodField">
+      <label>維修方式</label>
+      <div class="seg" id="methodSeg">
+        <label><input type="radio" name="method" value="自行維修"><span>自行維修</span></label>
+        <label><input type="radio" name="method" value="委外維修"><span>委外維修</span></label>
+        <label><input type="radio" name="method" value="自修＋委外"><span>自修＋委外</span></label>
       </div>
-      <input type="text" id="personOther" placeholder="輸入姓名" style="display:none;margin-top:8px;">
-      <div class="chips" id="peopleChips"></div>
-      <div class="hint">下拉選擇人員（或選「其他」自行輸入），按「加入」累加，人數自動計算。</div>
     </div>
     <div class="row field">
       <div class="col-date">
-        <label>工作日期</label>
+        <label>申請日期</label>
         <input type="date" id="dateInput">
         <div class="hint" id="dateShow" style="margin-top:6px;font-weight:600;color:var(--steel);"></div>
-      </div>
-      <div class="col-count">
-        <label>出勤人數（自動）</label>
-        <input type="number" id="countInput" placeholder="0" min="0" readonly>
+        <div class="serial-show" id="serialShow"></div>
       </div>
     </div>
   </div>
 
   <div class="card">
     <div class="card-title">維修項目</div>
+    <div class="hint" id="itemSugHint" style="margin:-6px 0 10px;">維修內容可直接輸入，或按右邊「常修 ▼」選擇（選好機具後會列出該台常修的項目）。</div>
     <div id="itemList"></div>
     <button class="btn-add" id="addItemBtn" type="button">＋ 新增維修項目</button>
     <div class="subtotal-row">本次維修小計：<b>NT$ <span id="subtotal">0</span></b></div>
@@ -367,7 +512,7 @@
     <div id="photoList"></div>
     <label class="photo-add" for="photoInput">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-      拍照或選擇照片
+      <span class="mob-only">拍照或選擇照片</span><span class="desk-only">點此選擇照片，或把照片拖曳到這裡</span>
     </label>
     <input type="file" id="photoInput" accept="image/*" multiple>
     <div class="hint">可加入多張，每張下方可填說明、調整順序或刪除。</div>
@@ -388,6 +533,10 @@
 </div>
 
 <div id="sheet"></div>
+<div id="toast"></div>
+<div id="sentBar"><div class="in"><span class="msg" id="sentMsg"></span>
+  <button type="button" class="b-new" id="sentNew">開新單</button>
+  <button type="button" class="b-close" id="sentClose">繼續看這張</button></div></div>
 
 <!-- 預覽確認視窗 -->
 <div id="previewModal" style="display:none;">
@@ -874,34 +1023,96 @@ function recalcSubtotal(){
 }
 
 /* 把這次填寫的資料送到 Google 試算表 */
-function sendToCloud(){
+function sendToCloud(mode){
   if(!CLOUD_URL) return; // 未設定就跳過
   try{
     var items=collectItems();
     var mc=getMachine();
+    var tm=calcTime();
     var subtotal=0; for(var si=0;si<items.length;si++){ subtotal+=items[si].amount; }
     var payload={
-      unit: document.getElementById('unitInput').value.trim(),
+      unit: getUnit(),
       machineNo: mc.no,
       machineName: mc.name,
       date: toRocDate(document.getElementById('dateInput').value),
       dateISO: document.getElementById('dateInput').value,
-      count: (document.getElementById('countInput').value.trim()||String(people.length)),
       people: people.slice(),
       items: items,
       subtotal: subtotal,
+      method: getMethod(),
+      shift: tm.shift,
+      startTime: tm.start,
+      endTime: tm.end,
+      hours: tm.ok?tm.hours:'',
+      manHours: tm.ok?tm.manHours:'',
       note: document.getElementById('noteInput').value.trim(),
+      serial: SERIAL.serial,
       submittedAt: new Date().toISOString()
     };
-    // no-cors + text/plain：避免預檢，Apps Script 最相容
+    var sentKey=SERIAL.key, sentHash=formHash();
+    if(mode==='update'){ payload.mode='update'; payload.serial=SERIAL.serial; }
+    // text/plain：避免預檢；讀取 Google 回覆，確認是否寫入或已重複
     fetch(CLOUD_URL, {
       method:'POST',
-      mode:'no-cors',
       headers:{'Content-Type':'text/plain;charset=utf-8'},
       body: JSON.stringify(payload)
+    }).then(function(r){ return r.json(); }).then(function(j){
+      if(j&&j.error==='not_found'){ showSentBar('台帳裡找不到流水號 '+(j.serial||SERIAL.serial)+'，這次沒有更新。可能已被刪除，請到試算表確認。',true); return; }
+      if(!j||!j.ok) throw new Error((j&&j.error)||'bad');
+      if(j.updated){ SERIAL.hash=sentHash; renderSerial(); showSentBar('✅ 台帳已更新：流水號 '+j.serial+' 改成這次的內容。',false); return; }
+      if(SERIAL.key===sentKey){ SERIAL.hash=sentHash; SERIAL.serial=j.serial||SERIAL.serial; SERIAL.sent=true; renderSerial(); }
+      if(j.dup) showSentBar('流水號 '+j.serial+' 已經記錄過，這次沒有重複寫入台帳。',true);
+      else showSentBar('✅ 已送出到台帳，流水號 '+j.serial+'。要開新的一張單嗎？',false);
+    }).catch(function(){
+      if(mode==='update'){ showSentBar('無法確認台帳是否已更新（可能是網路不穩）。請稍後到試算表確認流水號 '+SERIAL.serial+'。',true); return; }
+      if(SERIAL.key===sentKey){ SERIAL.sent=true; renderSerial(); }
+      showSentBar('已送出，但無法確認台帳是否收到（可能是網路不穩）。請稍後到試算表確認流水號 '+SERIAL.serial+'。',true);
     });
   }catch(e){ /* 靜默失敗，不影響 PDF */ }
 }
+
+/* ---- 流水號（機具編號-民國年-序號，例如 09-115-0001）----
+   按「輸出 PDF」時向 Google 領號；同一張單重新輸出沿用同一號碼。
+   沒網路時先用暫時編號（TMP-…），送出時由 Google 補發正式號碼。 */
+var SERIAL={key:'',serial:'',sent:false};
+function serialKey(){
+  var no=getMachine().no, d=document.getElementById('dateInput').value;
+  return (no||'')+'|'+(d?String(parseInt(d.slice(0,4),10)-1911):'');
+}
+function renderSerial(){
+  var el=document.getElementById('serialShow'); if(!el) return;
+  if(SERIAL.serial && (SERIAL.loaded || SERIAL.key===serialKey())){
+    el.style.display='block';
+    el.textContent='流水號：'+SERIAL.serial+(SERIAL.serial.indexOf('TMP')===0?'（暫時編號，送出後改為正式號碼）':'')+(SERIAL.loaded?'｜修改舊單':(SERIAL.sent?'｜已送出':''));
+  } else { el.style.display='none'; }
+}
+function getSerial(){
+  var key=serialKey();
+  if(SERIAL.loaded && SERIAL.serial) return Promise.resolve(SERIAL.serial);   // 叫出的舊單：沿用原流水號
+  if(SERIAL.key===key && SERIAL.serial && SERIAL.serial.indexOf('TMP')!==0) return Promise.resolve(SERIAL.serial);
+  var mc=getMachine(), d=document.getElementById('dateInput').value;
+  var tmp=function(){
+    var t=new Date(), z=function(n){ return ('0'+n).slice(-2); };
+    return 'TMP-'+t.getFullYear()+z(t.getMonth()+1)+z(t.getDate())+z(t.getHours())+z(t.getMinutes())+z(t.getSeconds());
+  };
+  if(!CLOUD_URL){ SERIAL={key:key,serial:tmp(),sent:false}; renderSerial(); return Promise.resolve(SERIAL.serial); }
+  var url=CLOUD_URL+'?action=serial&machine='+encodeURIComponent(mc.no)+'&date='+encodeURIComponent(d)+'&t='+Date.now();
+  var timeout=new Promise(function(_,rej){ setTimeout(function(){ rej(new Error('timeout')); },15000); });
+  return Promise.race([fetch(url).then(function(r){ return r.json(); }),timeout])
+    .then(function(j){ if(!j||!j.ok||!j.serial) throw new Error('bad'); return j.serial; })
+    .catch(function(){ return (SERIAL.key===key && SERIAL.serial)?SERIAL.serial:tmp(); })
+    .then(function(sn){ SERIAL={key:key,serial:sn,sent:false}; renderSerial(); return sn; });
+}
+function formHash(){
+  return JSON.stringify([getUnit(),getMachine().no,document.getElementById('dateInput').value,getMethod(),
+    document.getElementById('noteInput').value.trim(),collectItems()]);
+}
+function showSentBar(msg,warn){
+  var b=document.getElementById('sentBar');
+  document.getElementById('sentMsg').textContent=msg;
+  b.className=warn?'warn':''; b.style.display='block';
+}
+function hideSentBar(){ document.getElementById('sentBar').style.display='none'; }
 
 /* ---- 相依元件延後載入，避免載入失敗時整頁卡住 ---- */
 var LIBS_READY = true;
@@ -951,10 +1162,64 @@ function updateDateShow(){
   el.textContent = roc ? ('民國 '+roc) : '';
 }
 
+/* ---- 耗費時間／總工時 ----
+   兩班制：早班 08:00–16:00、中班 16:00–24:00。
+   結束時間選 00:00 視為當天 24:00（中班下班）。
+   班別依開始時間自動判斷：16:00 前開始為早班，之後為中班。 */
+function calcTime(){
+  if(!document.getElementById('startTime')) return {ok:false,bad:false,start:'',end:'',shift:'',hours:0,manHours:0};
+  var st=document.getElementById('startTime').value;
+  var et=document.getElementById('endTime').value;
+  var cnt=people.length;
+  var r={start:st,end:et,minutes:0,hours:0,manHours:0,shift:'',bad:false,ok:false};
+  if(st&&et){
+    var a=st.split(':'),b=et.split(':');
+    var m1=parseInt(a[0],10)*60+parseInt(a[1],10);
+    var m2=parseInt(b[0],10)*60+parseInt(b[1],10);
+    if(m2===0){ m2=1440; r.end='24:00'; }   // 00:00 = 中班下班 24:00
+    r.shift = m1<16*60 ? '早班' : '中班';
+    var diff=m2-m1;
+    if(diff<=0){ r.bad=true; return r; }      // 結束早於開始：請使用者確認
+    r.minutes=diff;
+    r.hours=Math.round(diff/60*100)/100;
+    r.manHours=Math.round(diff/60*cnt*100)/100;
+    r.ok=true;
+  }
+  return r;
+}
+function fmtHours(h){ return (Math.round(h*100)/100).toString(); }
+function fmtDuration(min){
+  var h=Math.floor(min/60), m=min%60;
+  return (h?h+' 小時':'')+(h&&m?' ':'')+(m?m+' 分':'')||'0 分';
+}
+function updateTimeShow(){
+  var t=calcTime();
+  var d=document.getElementById('durationShow');
+  var mh=document.getElementById('manHoursShow');
+  var note=document.getElementById('timeNote');
+  note.className='time-note';
+  if(!t.ok){
+    d.value=''; mh.value='';
+    if(t.bad){ note.textContent='結束時間要晚於開始時間（中班做到半夜請選 00:00）'; note.className='time-note warn'; }
+    else{
+      note.textContent=(t.start||t.end)?'請填寫開始與結束時間':'';
+      if(t.start||t.end) note.className='time-note warn';
+    }
+    return;
+  }
+  d.value=fmtHours(t.hours)+' 小時';
+  mh.value=people.length?(fmtHours(t.manHours)+' 人時'):'—';
+  var msg=t.shift+'　｜ '+fmtDuration(t.minutes);
+  if(!people.length){ msg+='　｜ 加入出勤人員後才會算總工時'; note.className='time-note warn'; }
+  else msg+='　｜ '+fmtHours(t.hours)+' 小時 × '+people.length+' 人 = '+fmtHours(t.manHours)+' 人時';
+  if(t.minutes>16*60){ msg+='　｜ 超過 16 小時，請確認時間是否正確'; note.className='time-note warn'; }
+  note.textContent=msg;
+}
+
 /* 依施作單位更新填寫畫面表頭 */
 function updatePageTitle(){
   var u=document.getElementById('unitInput').value.trim();
-  document.getElementById('pageTitle').textContent = (u||'能源')+'維修記錄表';
+  document.getElementById('pageTitle').textContent = '移動機具維修紀錄表';
 }
 
 /* ---- 人員（下拉選單＋其他）---- */
@@ -986,12 +1251,14 @@ function onPersonSelectChange(){
 function removePerson(i){ people.splice(i,1); renderPeople(); }
 function renderPeople(){
   var box = document.getElementById('peopleChips');
+  if(!box) return;
   var html='';
   for(var i=0;i<people.length;i++){
     html += '<span class="chip">'+escapeHtml(people[i])+'<span data-rm="'+i+'">×</span></span>';
   }
   box.innerHTML = html;
   document.getElementById('countInput').value = people.length || '';
+  if(document.getElementById('startTime')) updateTimeShow();
 }
 
 /* ---- 維修項目（含數量/單價/金額/故障原因/廠商）---- */
@@ -1002,7 +1269,11 @@ function addItem(val){
   div.innerHTML =
     '<div class="num"></div>'+
     '<div class="item-body">'+
-      '<textarea class="item-content" placeholder="維修（更換）內容">'+escapeHtml(val||'')+'</textarea>'+
+      '<div class="content-wrap">'+
+        '<input type="text" class="item-content" autocomplete="off" placeholder="維修（更換）內容" value="'+escapeHtml(val||'')+'">'+
+        '<label class="pick-btn">常修 ▼<select class="item-pick" aria-label="選擇常修項目">'+itemPickOptions()+'</select></label>'+
+      '</div>'+
+      '<div class="item-freq"></div>'+
       '<div class="cost-row">'+
         '<div class="cost-cell"><label>數量</label><input type="number" class="item-qty" min="0" step="1" placeholder="0"></div>'+
         '<div class="cost-cell"><label>單價</label><input type="number" class="item-price" min="0" step="1" placeholder="0"></div>'+
@@ -1073,15 +1344,21 @@ function renderPhotos(){
   box.innerHTML = html;
 }
 
-function clearAll(){
-  if(!confirm('確定要清空所有內容嗎？')) return;
+function clearAll(skipAsk){
+  if(skipAsk!==true && !confirm('確定要清空所有內容嗎？')) return;
   people=[]; photos=[];
   document.getElementById('itemList').innerHTML='';
-  document.getElementById('unitInput').value='能源';
+  document.getElementById('unitInput').value='V20';
+  var _uo=document.getElementById('unitOther'); _uo.value=''; _uo.style.display='none'; _uo.style.borderColor=''; _uo.style.background='';
   document.getElementById('machineInput').value='';
   var _mo=document.getElementById('machineOther'); if(_mo){_mo.value='';_mo.style.display='none';}
   document.getElementById('dateInput').value='';
   document.getElementById('noteInput').value='';
+  HIST={key:'',status:'idle',records:[],promise:null}; renderHistStatus();
+  SERIAL={key:'',serial:'',sent:false}; renderSerial(); hideSentBar(); setMachineLock(false);
+  var _ri=document.getElementById('reloadInput'); if(_ri){ _ri.value=''; _ri.classList.remove('reload-on'); }
+  var _m=document.querySelector('input[name="method"]:checked'); if(_m) _m.checked=false;
+  document.getElementById('methodField').classList.remove('need');
   renderPeople(); renderPhotos(); addItem(); updatePageTitle(); recalcSubtotal();
   (function(){
     var t=new Date();
@@ -1090,6 +1367,173 @@ function clearAll(){
     document.getElementById('dateInput').value=t.getFullYear()+'-'+mm+'-'+dd;
     updateDateShow();
   })();
+}
+
+/* ---- 修改／重出舊單：輸入流水號，從台帳叫出內容 ---- */
+function setMachineLock(on){
+  ['machineInput','machineOther'].forEach(function(id){ var el=document.getElementById(id); if(el) el.disabled=!!on; });
+}
+function setSelectOrOther(selId,otherId,val){
+  var sel=document.getElementById(selId), other=document.getElementById(otherId);
+  var has=[].some.call(sel.options,function(o){ return o.value===val; });
+  if(has && val!=='__other__'){ sel.value=val; other.style.display='none'; other.value=''; }
+  else { sel.value='__other__'; other.style.display='block'; other.value=val; }
+}
+function loadRecord(){
+  var inp=document.getElementById('reloadInput'), btn=document.getElementById('reloadBtn');
+  var sn=inp.value.trim().replace(/\s/g,'');
+  // 允許省略補零：34-115-3 → 34-115-0003
+  var m=sn.match(/^(.+)-(\d{3})-(\d{1,4})$/);
+  if(!m){ showToast('請輸入流水號，例如 34-115-0003'); inp.focus(); return; }
+  sn=m[1]+'-'+m[2]+'-'+('000'+m[3]).slice(-4);
+  if(!CLOUD_URL){ showToast('沒有設定台帳網址'); return; }
+  var dirty=collectItems().length>0 && !(SERIAL.loaded);
+  if(dirty && !confirm('目前畫面上的內容會被清掉，換成流水號 '+sn+' 的資料。確定嗎？')) return;
+  btn.disabled=true; btn.textContent='查詢中…';
+  var timeout=new Promise(function(_,rej){ setTimeout(function(){ rej(new Error('timeout')); },20000); });
+  Promise.race([fetch(CLOUD_URL+'?action=record&serial='+encodeURIComponent(sn)+'&t='+Date.now()).then(function(r){ return r.json(); }),timeout])
+  .then(function(j){
+    if(!j||!j.ok){ alert(j&&j.error==='not_found'?'台帳裡找不到流水號 '+sn+'。\n\n（換新版表單以前送出的舊單沒有流水號，無法用這個方式叫出。）':'查詢失敗，請稍後再試。'); return; }
+    var r=j.record;
+    clearAll(true);
+    inp.value=sn; inp.classList.add('reload-on');
+    setSelectOrOther('unitInput','unitOther',r.unit||'V20');
+    setSelectOrOther('machineInput','machineOther',j.machine);
+    var z=function(n){ return ('0'+n).slice(-2); };
+    document.getElementById('dateInput').value=r.y+'-'+z(r.m)+'-'+z(r.day); updateDateShow();
+    var mr=document.querySelector('input[name="method"][value="'+r.method+'"]'); if(mr) mr.checked=true;
+    document.getElementById('noteInput').value=r.note||'';
+    document.getElementById('itemList').innerHTML='';
+    (r.items.length?r.items:[{content:''}]).forEach(function(it){
+      addItem(it.content||'');
+      var rows=document.querySelectorAll('#itemList .item-row'), row=rows[rows.length-1];
+      var setv=function(cls,v){ var el=row.querySelector(cls); if(el) el.value=(v===undefined||v===null)?'':v; };
+      setv('.item-qty',it.qty||''); setv('.item-price',it.price||''); setv('.item-reason',it.reason); setv('.item-vendor',it.vendor);
+    });
+    recalcSubtotal(); updateItemSug(); updatePageTitle();
+    SERIAL={key:serialKey(),serial:sn,sent:true,loaded:true,hash:''};
+    SERIAL.hash=formHash();
+    setMachineLock(true); renderSerial();
+    HIST.key=''; fetchHistory();
+    showSentBar('已叫出流水號 '+sn+'（台帳目前的內容）。修改後按「輸出 PDF」。照片沒有存在台帳，需要的話請重新加入。',false);
+  })
+  .catch(function(){ alert('查詢失敗（可能是網路不穩），請稍後再試。'); })
+  .then(function(){ btn.disabled=false; btn.textContent='叫出'; });
+}
+
+/* ---- 上傳單據自動帶入（AI 判讀）---- */
+var OCR_IMG_MAX=1600;
+function ocrStatus(cls,html){ var el=document.getElementById('ocrStatus'); el.className='ocr-status '+(cls||''); el.innerHTML=html||''; }
+function readAsDataURL(file){ return new Promise(function(res,rej){ var r=new FileReader(); r.onload=function(e){ res(e.target.result); }; r.onerror=rej; r.readAsDataURL(file); }); }
+function shrinkImage(dataUrl,max,q){
+  return new Promise(function(res,rej){
+    var img=new Image();
+    img.onload=function(){ var w=img.width,h=img.height; if(w>max||h>max){ var r=Math.min(max/w,max/h); w=Math.round(w*r); h=Math.round(h*r); }
+      var c=document.createElement('canvas'); c.width=w; c.height=h; var g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.drawImage(img,0,0,w,h); res(c.toDataURL('image/jpeg',q)); };
+    img.onerror=function(){ rej(new Error('img')); }; img.src=dataUrl;
+  });
+}
+function machineList(){
+  return [].slice.call(document.getElementById('machineInput').options)
+    .filter(function(o){ return /^\d+$/.test(o.value); })
+    .map(function(o){ return {no:o.value,name:o.getAttribute('data-name')||o.textContent}; });
+}
+function markCheck(el){ if(!el) return; el.classList.add('ai-check'); var off=function(){ el.classList.remove('ai-check'); el.removeEventListener('input',off); el.removeEventListener('change',off); }; el.addEventListener('input',off); el.addEventListener('change',off); }
+function handleOcrFiles(input){
+  var files=[].slice.call(input.files||[]); input.value='';
+  if(!files.length) return;
+  if(!CLOUD_URL){ alert('沒有設定台帳網址，無法判讀。'); return; }
+  if(files.length>5){ alert('一次最多 5 個檔案，已取前 5 個。'); files=files.slice(0,5); }
+  var hasContent=collectItems().length>0||SERIAL.sent;
+  if(hasContent && !confirm('目前畫面上的內容會被清掉，換成這次單據讀到的資料。確定嗎？')) return;
+  var btn=document.getElementById('ocrBtn'); btn.classList.add('busy'); btn.textContent='⏳ 判讀中…';
+  ocrStatus('busy','正在讀取單據，約 10～30 秒，請稍候…');
+  var photosToAdd=[];
+  Promise.all(files.map(function(f){
+    return readAsDataURL(f).then(function(du){
+      if(f.type==='application/pdf'){
+        if(f.size>8*1024*1024) throw new Error('PDF 檔案太大（超過 8MB）：'+f.name);
+        return {type:'application/pdf',data:du.split(',')[1]};
+      }
+      return Promise.all([shrinkImage(du,OCR_IMG_MAX,0.85),shrinkImage(du,1200,0.85)]).then(function(a){
+        photosToAdd.push(a[1]);
+        return {type:'image/jpeg',data:a[0].split(',')[1]};
+      });
+    });
+  })).then(function(payloadFiles){
+    var d=new Date(), z=function(n){ return ('0'+n).slice(-2); };
+    var body={action:'ocr',files:payloadFiles,machines:machineList(),today:d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+    var timeout=new Promise(function(_,rej){ setTimeout(function(){ rej(new Error('timeout')); },90000); });
+    return Promise.race([fetch(CLOUD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)}).then(function(r){ return r.json(); }),timeout]);
+  }).then(function(j){
+    if(!j||!j.ok){
+      var msg=(j&&j.error==='no_key')?'Google 程式裡還沒設定 Claude 金鑰（ANTHROPIC_API_KEY）。':
+              (j&&/^api_(401|403)/.test(j.error))?'Claude 金鑰無效或已停用，請到 Claude 開發者平台確認。':
+              (j&&/^api_(402|429)/.test(j.error))?'Claude 額度不足或使用太頻繁，請稍後再試，或到開發者平台確認儲值。':
+              '判讀失敗（'+escapeHtml((j&&(j.detail||j.error))||'未知錯誤')+'）。';
+      ocrStatus('err','❌ '+msg+'<br>你仍可以照單據手動填寫。'); return;
+    }
+    applyOcr(j.result||{},photosToAdd);
+  }).catch(function(e){
+    ocrStatus('err','❌ '+(e&&e.message==='timeout'?'等太久沒有回應（可能是網路不穩），請再試一次。':escapeHtml((e&&e.message)||'讀取檔案失敗'))+'<br>你仍可以照單據手動填寫。');
+  }).then(function(){ btn.classList.remove('busy'); btn.textContent='📷 拍照／選擇報價單、送貨單'; });
+}
+function applyOcr(r,photosToAdd){
+  clearAll(true);
+  var unc=r.uncertain||[], warns=(r.warnings||[]).slice();
+  // 機具
+  var mSel=document.getElementById('machineInput'), mNo=String(r.machine_no||'').trim();
+  var mOk=mNo && [].some.call(mSel.options,function(o){ return o.value===mNo; });
+  if(mOk){ mSel.value=mNo; mSel.dispatchEvent(new Event('change')); }
+  if(!mOk||unc.indexOf('machine')>=0){ markCheck(mSel); if(!mOk) warns.unshift('單據上看不出是哪一台機具，請自己選。'); }
+  // 日期
+  var dt=String(r.date||'');
+  if(/^\d{4}-\d{2}-\d{2}$/.test(dt)){ var di=document.getElementById('dateInput'); di.value=dt; di.dispatchEvent(new Event('change')); if(unc.indexOf('date')>=0) markCheck(di); }
+  else { markCheck(document.getElementById('dateInput')); warns.unshift('單據上看不出日期，先用今天，請確認。'); }
+  // 維修方式
+  var mr=r.method?document.querySelector('input[name="method"][value="'+r.method+'"]'):null;
+  if(mr){ mr.checked=true; mr.dispatchEvent(new Event('change',{bubbles:true})); }
+  if(!mr||unc.indexOf('method')>=0) markCheck(document.getElementById('methodSeg'));
+  // 品項
+  var list=document.getElementById('itemList'); list.innerHTML='';
+  var items=(r.items||[]).filter(function(it){ return it&&String(it.content||'').trim(); });
+  if(!items.length){ addItem(''); warns.unshift('沒有讀到品項，請手動填寫。'); }
+  items.forEach(function(it){
+    addItem(String(it.content).trim());
+    var rows=list.querySelectorAll('.item-row'), row=rows[rows.length-1];
+    var qty=Number(it.qty)||0, price=Number(it.unit_price)||0, amt=Number(it.amount)||0;
+    if(!qty&&amt){ qty=1; price=amt; }
+    if(!price&&qty&&amt) price=amt/qty;
+    price=Math.round(price*100)/100;
+    var set=function(cls,v){ var el=row.querySelector(cls); if(el) el.value=v; return el; };
+    set('.item-qty',qty||''); var pe=set('.item-price',price||'');
+    set('.item-reason',it.reason||''); var ve=set('.item-vendor',r.vendor||'');
+    if(amt && Math.abs(Math.round(qty*price)-amt)>1){ markCheck(pe); warns.push('「'+it.content+'」數量×單價（'+nfmt(Math.round(qty*price))+'）跟單上金額（'+nfmt(amt)+'）不一樣，請確認。'); }
+    if(unc.indexOf('amounts')>=0||unc.indexOf('tax')>=0) markCheck(pe);
+    if(unc.indexOf('items')>=0) markCheck(row.querySelector('.item-content'));
+    if(!r.vendor||unc.indexOf('vendor')>=0) markCheck(ve);
+  });
+  recalcSubtotal(); updateItemFreq&&updateItemFreq();
+  // 備註
+  var noteParts=[];
+  if(r.doc_type||r.doc_no) noteParts.push((r.vendor?r.vendor:'')+(r.doc_type||'單據')+(r.doc_no?r.doc_no:''));
+  if(r.doc_total_with_tax && r.doc_total_with_tax>0 && r.tax_basis!=='看不出來，當未稅') noteParts.push('含稅總計'+nfmt(r.doc_total_with_tax));
+  if(r.tax_basis==='含稅已換算為未稅') noteParts.push('原單含稅，已換算為未稅');
+  if(r.note) noteParts.push(String(r.note));
+  document.getElementById('noteInput').value=noteParts.join('；');
+  // 照片：單據影像放進照片欄
+  (photosToAdd||[]).forEach(function(src){ photos.push({src:src,caption:'單據'}); }); renderPhotos();
+  // 合計檢查
+  var sum=collectItems().reduce(function(a,b){ return a+b.amount; },0);
+  if(r.doc_untaxed_total && Math.abs(sum-r.doc_untaxed_total)>1) warns.push('品項加總 '+nfmt(sum)+'，跟單據未稅合計 '+nfmt(r.doc_untaxed_total)+' 不一樣，請檢查是否漏了品項。');
+  if(unc.indexOf('tax')>=0 && r.tax_basis) warns.push('含稅／未稅判斷：'+r.tax_basis+'，請確認。');
+  var head='✅ 已帶入 '+(r.vendor?escapeHtml(r.vendor)+' 的':'')+escapeHtml(r.doc_type||'單據')+'：'+items.length+' 個品項，未稅小計 NT$ '+nfmt(sum)+
+    (r.tax_note?'<br><span style="color:#555">'+escapeHtml(r.tax_note)+'</span>':'')+
+    (mOk?'<br>機具：'+escapeHtml(mNo)+(r.machine_evidence?'（'+escapeHtml(r.machine_evidence)+'）':''):'');
+  var tail='<br><b>請逐欄確認後再按「輸出 PDF」。</b>請購/修單位不會自動判斷，請自己選。';
+  ocrStatus(warns.length?'warn':'ok', head+(warns.length?'<ul>'+warns.map(function(w){ return '<li>'+escapeHtml(w)+'</li>'; }).join('')+'</ul>':'')+tail);
+  markCheck(document.getElementById('unitInput'));
+  document.getElementById('ocrStatus').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 /* 取得機具編號與名稱 */
@@ -1104,16 +1548,337 @@ function getMachine(){
   return {no:sel.value, name:(opt.getAttribute('data-name')||'')};
 }
 
+/* 各機具常修項目（由舊維修紀錄統計，次數多的在前）*/
+var ITEM_SUG = {"01": ["拆裝工資", "維修工資", "工資", "高壓油管", "使動馬達", "入檔線", "前傾後仰修理包", "堆高機斗底板", "堆高機斗底板接焊", "堆高機斗底板接焊工資", "大燈開關", "小和尚頭", "拉桿", "油壓管", "油壓缸修理包", "油門線", "發電機", "線路檢修", "銅套", "電瓶", "預熱塞", "高壓管"], "12": ["工資", "油壓管", "水精", "煞車油", "上水管", "下水管", "噴射邦浦電磁閥", "手煞車線", "拆裝工資", "柴油手動邦浦", "柴油濾清器", "水箱總成", "水箱蓋", "煞車來令片", "煞車分邦", "煞車拆裝工資", "煞車鼓車修", "牛油", "發電機", "輪軸油封", "離合器分邦", "離合器總邦", "風扇葉", "高壓油管"], "16": ["新內胎", "補胎", "打黃油", "機油", "機油芯", "屋頂柱", "屋頂焊接", "拆裝工資", "方向機整理", "方向機油", "更換再生胎和內胎", "橫管厚板", "煞車分邦", "煞車油", "維修工資", "變速箱油", "LED燈", "LED石英燈", "L型板補焊", "N100電池", "N115電池", "三角台三角板萬象接頭焊接", "三角台直拉桿", "下水管及水精", "保養", "傳動軸油封", "傾卸固定板補焊", "傾卸心座", "內胎", "前輪剎車總成"], "17": ["自潤軸套", "輪動軸承", "T型油封", "儀表燈", "前輪軸拆裝分解組合工資", "升降邦浦", "墊片", "始動馬達", "小和尚頭", "油壓接頭及銅考克", "溫度表", "維修工資", "萬向軸承", "行星齒輪座油封座補修再生", "車心油封", "輪軸車心軸承座補修", "鐵直油接", "齒輪油"], "21": ["補胎", "發電機皮帶", "LED燈損壞", "再生胎和鋼圈", "冷氣皮帶", "冷氣配電盤整修", "前左輪框校正工資", "加油線磨損斷裂", "右前和左前調換輪胎", "工資", "左前拆裝胎", "換新胎", "換黑油", "新胎", "昇高油壓管破損", "更換再生胎", "更換再生胎含工資", "更換皮帶輪和水精和工資", "柴油手動泵總成", "柴油芯子", "水溫超溫", "水邦浦總成故障", "油管破損", "翻斗油管破裂", "補胎二洞", "轉向高壓油管破損", "風扇皮帶調整墮輪故障"], "25": ["油壓管", "怪手大道", "O型環", "二節小臂平板", "二節小臂板焊接", "冷媒", "啟動馬達", "工資", "怪手大道校正工資", "柴油芯子鐵", "膨脹開關", "透明軟管", "銅管牙插心", "鐵PF外牙塞頭", "鐵直", "電池與線路", "風扇組故障", "風箱口"], "26": ["怪手大道", "柴油芯子", "LED燈", "冷媒", "前面玻璃", "外出拆裝履帶調整組", "履帶調整分解修理", "彈簧", "怪手大道校正工資", "惰輪螺絲", "拆壓彈簧", "油壓管", "清洗冷氣", "調整履帶油封", "調整履帶牛油嘴", "調整履帶管及芯", "鐵PF外牙塞頭", "鐵直", "電磁閥"], "27": ["怪手大道", "怪手大道校正工資", "斗座拆裝", "鐵PF外牙塞頭", "鐵直"], "28": ["凸輪盤", "加油桿", "噴射邦浦修理包", "噴射邦浦拆裝", "噴射邦浦校正", "噴油柱", "活門", "配重"], "29": ["LED石英燈", "始動馬達", "柴油邦浦"], "30": ["車斗三腳架拆裝工資", "車斗三腳架", "車斗三腳架鐵套換", "車斗三腳架電焊", "車斗底鐵板換焊", "車斗後屏後鋼接焊"], "33": ["油壓管", "工資", "油壓快接公", "鐵直", "N120電池", "中古胎", "乾燥劑總成", "更換中古胎", "機油芯子", "水箱蓋", "發電機", "補胎", "變速箱入檔線", "變速箱選擇線", "鐵PF外牙凹塞頭"], "34": ["省力接頭", "鐵氟龍墊片", "鐵直", "油壓管", "車道柴油芯子", "PU管", "尼龍噴漆管", "O型環", "尼龍管接頭", "銅雙外牙", "鐵雙內牙接頭", "注油接頭", "銅切內牙三通", "銅塞頭", "銅安全閥", "銅雙內牙", "鐵PF外牙凹塞頭", "六角螺絲", "破碎機平刀片組", "空氣芯子", "考克小型", "銅卜申", "AIR高壓管", "O型環及油壓管", "TSO125濾心", "V20壓力Bar數儀錶", "V20壓力三向閥", "乾燥劑總成", "充電濾芯"], "35": ["工資", "束子", "油壓管", "24V繼電器", "保險絲座", "後照鏡", "拆裝工資", "水邦浦總成", "水龜型O型環", "油壓管布", "節溫器座正廠", "節溫氣蓋含節溫器正廠"], "_all": ["補胎", "油壓管", "工資", "鐵直", "新內胎", "省力接頭", "鐵氟龍墊片", "拆裝工資", "維修工資", "怪手大道", "車道柴油芯子", "發電機", "O型環", "PU管", "尼龍噴漆管", "高壓油管", "煞車油", "機油", "機油芯", "打黃油", "柴油芯子", "鐵PF外牙凹塞頭", "鐵雙內牙接頭", "尼龍管接頭", "銅雙外牙", "煞車分邦", "鐵PF外牙塞頭", "怪手大道校正工資", "銅雙內牙", "注油接頭", "銅安全閥", "銅塞頭", "銅切內牙三通", "預熱塞", "小和尚頭", "水精", "水箱蓋", "煞車來令片", "輪軸油封"], "08": ["牙排改裝"], "06": ["軸承座-UCF207", "鋼刀片換新+工資", "更換中古實心胎"], "09": ["打黃油", "機油、齒輪油、機油芯、柴油芯、空氣芯清噴", "保養、打黃油", "啟動馬達1個", "機油、機油芯、空氣芯清噴、打黃油", "升降軸承4個、高壓油管(鐵)焊補", "打黃油、LED燈2個、指示燈1個、喇叭2個、開關1個", "機油、機油芯、空氣芯更新", "實心胎*2", "手剎車線更換", "水箱焊補", "機械式手壓柴油泵浦", "LED照明燈", "電池故障", "發電機皮帶", "風扇皮帶", "萬向轉頭及煞車線斷裂", "升降機油壓管斷裂", "前輪煞車系統"], "24": ["引擎腳緩衝墊+工資", "油壓管3/8*R1", "電池不蓄電"], "31": ["機油.機油芯.空氣芯.打黃油", "油水分離器", "左.右後輪"]};
+function itemPickOptions(){
+  var mc=getMachine().no;
+  var own=(ITEM_SUG[mc]||[]);
+  var rest=(ITEM_SUG._all||[]).filter(function(x){ return own.indexOf(x)<0; });
+  var h='<option value="">— 選擇常修項目 —</option>';
+  function opts(arr){ return arr.map(function(x){ return '<option value="'+escapeHtml(x)+'">'+escapeHtml(x)+'</option>'; }).join(''); }
+  if(own.length) h+='<optgroup label="機具 '+escapeHtml(mc)+' 常修">'+opts(own)+'</optgroup>';
+  if(rest.length) h+='<optgroup label="全廠常見">'+opts(rest)+'</optgroup>';
+  return h;
+}
+function updateItemSug(){
+  var html=itemPickOptions();
+  var sels=document.querySelectorAll('#itemList .item-pick');
+  for(var i=0;i<sels.length;i++){ sels[i].innerHTML=html; }
+  var mc=getMachine().no;
+  var h=document.getElementById('itemSugHint');
+  if(h){
+    var n=(ITEM_SUG[mc]||[]).length;
+    h.textContent = n
+      ? '維修內容可直接輸入，或按右邊「常修 ▼」選擇（已列出機具 '+mc+' 最常修的 '+n+' 項，後面接全廠常見項目）。'
+      : '維修內容可直接輸入，或按右邊「常修 ▼」從全廠常見項目中選擇。';
+  }
+}
+
+/* 請購/修單位（選「其他」時取自填內容）*/
+function getUnit(){
+  var sel=document.getElementById('unitInput');
+  if(sel.value==='__other__') return document.getElementById('unitOther').value.trim();
+  return sel.value;
+}
+
+/* 維修方式 */
+function getMethod(){
+  var r=document.querySelector('input[name="method"]:checked');
+  return r?r.value:'';
+}
+
+/* ---- 維修履歷（從 Google 台帳查詢）----
+   1. 依「維修項目類別」找這台機具同類項目的近 10 次紀錄，算出平均間隔（更換頻率）
+   2. 費用小計：該機具在申請日期所在月份的累計
+   「工資」類不列履歷；分不到類別的項目改用名稱關鍵字比對。 */
+var HIST_N=10;
+var HIST={key:'',status:'idle',records:[],month:[],promise:null};
+
+/* 項目類別（由舊維修紀錄整理；由上往下比對，先符合者為準）*/
+var ITEM_CATS=[
+ ['補胎',/補胎|補內胎|拆裝胎|調換輪胎/],
+ ['更換內胎',/內胎/],
+ ['更換輪胎',/新胎|再生胎|中古胎|輪胎磨損|鋼圈/],
+ ['輪框校正',/輪框/],
+ ['油壓管',/油壓管|高壓油管|高壓管|油管|噴漆管|AIR高壓管/i],
+ ['油壓接頭／塞頭',/鐵直|鐵90|重機直|銅90|鐵卜|双直|雙直|塞頭|接頭|雙內牙|雙外牙|三通|卜申|街頭|油接|快接|插心|由任|表接|考克|鐵風|立布/],
+ ['O型環／墊片／油封',/O型環|o型環|墊片|油封|軸封|止環/],
+ ['PU管／尼龍管',/PU管|尼龍管|軟管/i],
+ ['工資',/工資|^空壓機檢修$|^電機檢修$/],
+ ['始動馬達',/始動|使動|啟動馬達|起動馬達/],
+ ['發電機',/發電機(?!皮帶)/],
+ ['電瓶／電池',/電瓶|電池/],
+ ['皮帶',/皮帶/],
+ ['煞車分邦／總邦',/煞車分邦|煞車總邦|剎車泵|分邦|總邦/],
+ ['煞車來令片／煞車鼓',/來令|煞車鼓|剎車總成/],
+ ['煞車油',/煞車油/],
+ ['煞車調整／手煞車線',/煞車調整|手煞車/],
+ ['方向機／轉向系統',/方向機|轉向/],
+ ['磁選機',/磁選機/],
+ ['柴油芯子',/柴油芯|柴油濾|油水分離/],
+ ['機油芯子／空氣芯子',/機油芯|空氣芯|操作油芯/],
+ ['液壓濾芯',/濾芯|濾心|綠芯|過濾器/],
+ ['定期保養（機油、黃油）',/機油|黃油|牛油|保養/],
+ ['變速箱油／方向機油',/變速箱油|齒輪油/],
+ ['水箱／水管／水精',/風扇|水箱|水管|水精|水邦浦|水龜|節溫|束子|水溫/],
+ ['冷氣',/冷氣|冷媒|風箱|膨脹|電磁閥/],
+ ['LED燈／燈具',/LED|燈/i],
+ ['電路／開關／繼電器',/線路|電線|開關|繼電器|保險絲|配電|儀表|錶|溫度表|感應器/],
+ ['預熱塞',/預熱塞/],
+ ['噴射邦浦',/噴射邦浦|噴油柱|活門|加油桿|配重|凸輪盤/],
+ ['柴油邦浦／手動泵',/柴油邦浦|手動邦浦|手動泵|柴油手動/],
+ ['升降／油壓系統',/升降|昇降|油壓缸|油壓芯|修理包|小和尚頭|拉桿|前傾/],
+ ['軸承／軸套',/輸送機|軸承|軸套|銅套|軸心|轆|滾輪|聯軸器/],
+ ['焊接／補焊',/鏟斗|焊|CO2|接焊|鐵板|平板|大道|二節|斗座|斗底板/],
+ ['破碎機刀片',/刀片/],
+ ['螺絲',/內六角|螺絲|絲攻/],
+ ['乾燥劑',/乾燥劑/],
+ ['變速／入檔線',/入檔線|選擇線|離合器|油門線|加油線/],
+ ['車斗三腳架',/三腳架|車斗/],
+ ['履帶',/履帶|惰輪|彈簧/],
+ ['幫浦／泵浦',/幫浦|泵浦|邦浦/],
+ ['玻璃／後照鏡',/玻璃|後照鏡/],
+ ['安全閥／調壓閥',/安全閥|調壓閥|三向閥/]
+];
+function itemCat(content){
+  var c=String(content||'');
+  for(var i=0;i<ITEM_CATS.length;i++){ if(ITEM_CATS[i][1].test(c)) return ITEM_CATS[i][0]; }
+  return '';
+}
+// 沒有類別時的關鍵字：去掉規格、數字、符號，取中文名稱
+function itemKey(content){
+  return String(content||'').replace(/[\(（\[【].*?[\)）\]】]/g,'').replace(/[0-9０-９A-Za-z\.\*\/\-\+＋φØ∮"“”〞〝'：:，,、\s]+/g,'').slice(0,6);
+}
+function sameItem(a,b){
+  var ca=itemCat(a), cb=itemCat(b);
+  if(ca||cb) return ca===cb;
+  var ka=itemKey(a), kb=itemKey(b);
+  return ka.length>=2 && kb.length>=2 && (ka.indexOf(kb)>=0||kb.indexOf(ka)>=0);
+}
+
+function histParams(){
+  var mc=getMachine();
+  var d=document.getElementById('dateInput').value;
+  if(!CLOUD_URL||!mc.no||mc.no==='—'||!d) return null;
+  return {machine:mc.no, before:d};
+}
+function rocShort(r){ return (r.y-1911)+'/'+r.m+'/'+r.day; }
+function rocYm(iso){ var a=iso.split('-'); return (parseInt(a[0],10)-1911)+'年'+parseInt(a[1],10)+'月'; }
+function recDate(r){ return new Date(r.y, r.m-1, r.day); }
+function isoDate(iso){ var a=iso.split('-'); return new Date(+a[0], +a[1]-1, +a[2]); }
+function dayDiff(a,b){ return Math.round((a-b)/86400000); }
+
+function fetchHistory(){ return fetchHistoryTry(0); }
+function fetchHistoryTry(attempt){
+  var hp=histParams();
+  if(!hp){ HIST={key:'',status:'idle',records:[],month:[],promise:null}; renderHistStatus(); return Promise.resolve(); }
+  var key=hp.machine+'|'+hp.before;
+  if(attempt===0 && HIST.key===key && (HIST.status==='ok'||HIST.status==='loading')) return HIST.promise;
+  HIST={key:key,status:'loading',records:[],month:[],promise:null};
+  renderHistStatus();
+  var base=CLOUD_URL+'?machine='+encodeURIComponent(hp.machine);
+  var url=base+'&last=1000&before='+encodeURIComponent(hp.before)+'&t='+Date.now();
+  var urlM=base+'&ym='+encodeURIComponent(hp.before.slice(0,7))+'&t='+Date.now();
+  // Google 程式休眠後第一次較慢，給 20 秒
+  var timeout=new Promise(function(_,rej){ setTimeout(function(){ rej(new Error('timeout')); },20000); });
+  var both=Promise.all([
+    fetch(url).then(function(r){ return r.json(); }),
+    fetch(urlM).then(function(r){ return r.json(); })
+  ]);
+  HIST.promise=Promise.race([both,timeout])
+    .then(function(res){
+      if(HIST.key!==key) return;
+      var j=res[0], jm=res[1];
+      if(!j||!j.ok||!('last' in j)) throw new Error('bad');   // 沒有 last 代表 Google 程式還是舊版
+      if(!jm||!jm.ok) throw new Error('bad');
+      HIST.status='ok'; HIST.records=j.records||[];          // 新的在前，不含結轉
+      var lim=parseInt(hp.before.slice(8,10),10);
+      HIST.month=(jm.records||[]).filter(function(r){ return r.day<=lim && String(r.note).indexOf('結轉')<0; });
+    })
+    .catch(function(){ if(HIST.key===key){ HIST.status='error'; } })
+    .then(function(){
+      if(HIST.key!==key) return;
+      if(HIST.status==='error' && attempt===0) return fetchHistoryTry(1);   // 失敗自動再試一次
+      renderHistStatus();
+      updateItemFreq();
+    });
+  return HIST.promise;
+}
+function currentHist(){
+  var hp=histParams();
+  if(!hp||HIST.key!==hp.machine+'|'+hp.before||HIST.status!=='ok') return null;
+  return notSelf(HIST.records);
+}
+function notSelf(list){ var sn=SERIAL.sent&&SERIAL.serial; return sn?list.filter(function(r){ return r.serial!==sn; }):list; }
+function currentMonth(){ return currentHist()?notSelf(HIST.month):[]; }
+// 當年度（西元年＝民國年+1911）申請日期以前（含）的紀錄，不含結轉
+function currentYear(){ var h=currentHist(), hp=histParams(); if(!h||!hp) return []; var y=parseInt(hp.before.slice(0,4),10); return h.filter(function(r){ return r.y===y; }); }
+function rocYear(iso){ return (parseInt(iso.slice(0,4),10)-1911)+'年'; }
+function histTotals(recs){
+  var amt=0;
+  for(var i=0;i<recs.length;i++){ var r=recs[i]; for(var k=0;k<r.items.length;k++){ amt+=Number(r.items[k].amount)||0; } }
+  return {amount:Math.round(amt*100)/100};
+}
+// 保留舊介面：故障原因重複標示改由「同項目履歷」取代，這裡回傳空集合
+function repeatedReasons(){ return {}; }
+
+/* 找出某個維修內容在這台機具的同項目紀錄（近 10 次，新的在前）*/
+function itemHistory(content){
+  var hist=currentHist(); if(!hist) return null;
+  var cat=itemCat(content);
+  if(cat==='工資') return {skip:true};
+  var hp=histParams(); var today=isoDate(hp.before);
+  var occ=[];
+  for(var i=0;i<hist.length && occ.length<HIST_N;i++){
+    var r=hist[i], hit=[];
+    for(var k=0;k<r.items.length;k++){ if(sameItem(content, r.items[k].content)) hit.push(r.items[k]); }
+    if(hit.length) occ.push({rec:r, items:hit});
+  }
+  var gaps=[];
+  for(var g=0;g+1<occ.length;g++){ gaps.push(dayDiff(recDate(occ[g].rec),recDate(occ[g+1].rec))); }
+  var avg=gaps.length?Math.round(gaps.reduce(function(a,b){return a+b;},0)/gaps.length):null;
+  return {cat:cat||itemKey(content)||content, byCat:!!cat, occ:occ, avg:avg,
+          since:occ.length?dayDiff(today,recDate(occ[0].rec)):null};
+}
+function freqText(h){
+  if(!h||h.skip) return '';
+  if(!h.occ.length) return '【'+h.cat+'】這台沒有相同項目的紀錄（第一次）';
+  var t='【'+h.cat+'】近 '+h.occ.length+' 次';
+  if(h.avg!==null) t+='，平均每 '+h.avg+' 天一次';
+  t+='｜上次 '+rocShort(h.occ[0].rec)+'（距今 '+h.since+' 天）';
+  return t;
+}
+/* 每個維修項目下方即時顯示同項目的頻率 */
+function updateItemFreq(){
+  var rows=document.querySelectorAll('#itemList .item-row');
+  for(var i=0;i<rows.length;i++){
+    var el=rows[i].querySelector('.item-freq'); if(!el) continue;
+    var c=(rows[i].querySelector('.item-content')||{}).value||'';
+    c=c.trim();
+    var h=(c && HIST.status==='ok')?itemHistory(c):null;
+    var t=freqText(h);
+    el.textContent=t; el.style.display=t?'block':'none';
+    el.className='item-freq'+(h&&!h.skip&&!h.occ.length?' first':'');
+  }
+}
+
+function renderHistStatus(){
+  var el=document.getElementById('histStatus');
+  if(!el) return;
+  el.className='hist-status';
+  var hp=histParams();
+  if(!hp||HIST.status==='idle'){ el.style.display='none'; return; }
+  el.style.display='block';
+  if(HIST.status==='loading'){ el.textContent='查詢這台的維修履歷中…（第一次可能要等幾秒）'; return; }
+  if(HIST.status==='error'){
+    el.className='hist-status err';
+    el.innerHTML='無法取得這台的維修履歷。PDF 仍可輸出，但不會附上履歷。<br><u style="cursor:pointer">👉 點這裡重新查詢</u>';
+    return;
+  }
+  var recs=HIST.records, mt=histTotals(HIST.month), ymTxt=rocYm(hp.before);
+  var yrs=currentYear(), yt=histTotals(yrs);
+  var html=ymTxt+' 累計 NT$ '+nfmt(mt.amount)+'（'+HIST.month.length+' 筆）｜'+rocYear(hp.before)+'度累計 NT$ '+nfmt(yt.amount)+'（'+yrs.length+' 筆）';
+  if(!recs.length){ el.textContent='這台目前還沒有維修履歷。｜'+html; return; }
+  var last=recs[0], lastTxt=(last.items[0]?last.items[0].content:'');
+  html+='｜共 '+recs.length+' 筆履歷<br>上次：'+rocShort(last)+(lastTxt?'　'+escapeHtml(lastTxt):'')+
+        '<br>填入維修內容後，下方會顯示同項目近 10 次的頻率。';
+  el.innerHTML=html;
+}
+
+/* PDF：每個本次維修項目（同類合併）各列一段近 10 次履歷 */
+function historyPagesHtml(hist, rp, machineStr, curSubtotal, monthRecs, yearRecs){
+  var items=collectItems(), groups=[], seen={};
+  items.forEach(function(it){
+    var h=itemHistory(it.content); if(!h||h.skip) return;
+    var key=h.byCat?h.cat:('k:'+h.cat);
+    if(seen[key]){ seen[key].names.push(it.content); return; }
+    var g={h:h,names:[it.content]}; seen[key]=g; groups.push(g);
+  });
+  var mt=histTotals(monthRecs||[]); var ymTxt=rocYm(histParams().before);
+  var yt=histTotals(yearRecs||[]); var yrTxt=rocYear(histParams().before);
+  var blocks=[];   // 每段：{rows:數量, html}
+  // 一、本機近 10 次維修紀錄（不分項目，含工資）
+  var recent=(hist||[]).slice(0,HIST_N), rsum=0, rrows='', rlines=0;
+  recent.forEach(function(r,idx){
+    var amt=0, names=[], vend=[];
+    r.items.forEach(function(it){ amt+=Number(it.amount)||0; if(it.content) names.push(it.content); if(it.vendor&&vend.indexOf(it.vendor)<0) vend.push(it.vendor); });
+    rsum+=amt;
+    var txt=names.join('、'); rlines+=1+Math.floor(txt.length/40);
+    var gap=(idx+1<(hist||[]).length)?dayDiff(recDate(r),recDate(hist[idx+1]))+' 天':'—';
+    rrows+='<tr><td class="h-date">'+rocShort(r)+'</td>'+
+      '<td>'+escapeHtml(txt)+'</td>'+
+      '<td class="h-amt">'+(amt?nfmt(amt):'')+'</td>'+
+      '<td class="h-vendor">'+escapeHtml(vend.join('、'))+'</td>'+
+      '<td class="h-gap">'+gap+'</td></tr>';
+  });
+  blocks.push({rows:3+rlines, html:'<div class="hsec"><b>本機近 '+HIST_N+' 次維修紀錄</b><span class="hsec-n">（不分項目）</span>'+
+    '<div class="hsec-f">'+(recent.length
+      ? '共 '+(hist||[]).length+' 筆履歷，列出最近 '+recent.length+' 筆｜這 '+recent.length+' 筆合計 NT$ '+nfmt(Math.round(rsum))+'｜上次 '+rocShort(recent[0])
+      : '這台目前沒有維修履歷')+'</div></div>'+
+    (recent.length?'<table class="mtbl htbl"><tr class="mhead"><td class="h-date">日期</td><td>維修（更換）內容</td><td class="h-amt">金額</td><td class="h-vendor">廠商</td><td class="h-gap">距前次</td></tr>'+rrows+'</table>':'')});
+  // 二、同項目維修履歷
+  // 標題和第一段放在一起，避免標題單獨留在頁尾
+  var sameHead='<div style="font-size:17px;font-weight:900;margin:18px 0 2px;border-top:2px solid #333;padding-top:10px;">同項目維修履歷（近 '+HIST_N+' 次）<span style="font-size:13px;font-weight:400;">　每個本次項目的更換頻率；工資類不列</span></div>';
+  if(!groups.length) blocks.push({rows:3, html:sameHead+'<div style="font-size:14px;margin:6px 0;">本次項目皆為工資類，無需列出同項目履歷。</div>'});
+  groups.forEach(function(g,gi){
+    var h=g.h;
+    var head='<div class="hsec"><b>'+escapeHtml(h.cat)+'</b>'+
+      (g.names.length?'<span class="hsec-n">（本次：'+g.names.map(escapeHtml).join('、')+'）</span>':'')+
+      '<div class="hsec-f">'+(h.occ.length
+        ? '近 '+h.occ.length+' 次'+(h.avg!==null?'，平均每 <b>'+h.avg+'</b> 天一次':'')+'｜上次 '+rocShort(h.occ[0].rec)+'，距本次 '+h.since+' 天'
+        : '這台沒有相同項目的紀錄（本次為第一次）')+'</div></div>';
+    var rows='';
+    h.occ.forEach(function(o,idx){
+      var r=o.rec, amt=0, names=[], vend=[];
+      o.items.forEach(function(it){ amt+=Number(it.amount)||0; names.push(it.content); if(it.vendor&&vend.indexOf(it.vendor)<0) vend.push(it.vendor); });
+      var gap=(idx+1<h.occ.length)?dayDiff(recDate(r),recDate(h.occ[idx+1].rec))+' 天':'—';
+      rows+='<tr><td class="h-date">'+rocShort(r)+'</td>'+
+        '<td>'+escapeHtml(names.join('、'))+'</td>'+
+        '<td class="h-amt">'+(amt?nfmt(amt):'')+'</td>'+
+        '<td class="h-vendor">'+escapeHtml(vend.join('、'))+'</td>'+
+        '<td class="h-gap">'+gap+'</td></tr>';
+    });
+    var tbl=h.occ.length?'<table class="mtbl htbl"><tr class="mhead"><td class="h-date">日期</td><td>維修（更換）內容</td><td class="h-amt">金額</td><td class="h-vendor">廠商</td><td class="h-gap">距前次</td></tr>'+rows+'</table>':'';
+    blocks.push({rows:3+h.occ.length+(gi===0?2:0), html:(gi===0?sameHead:'')+head+tbl});
+  });
+  var sumHtml='<table class="mtbl hsum" style="margin-top:14px;">'+
+      '<tr class="mhead"><td>機具 '+escapeHtml(machineStr)+' 當月／年度費用</td><td>維修金額</td></tr>'+
+      '<tr><td>'+ymTxt+' 先前累計（'+(monthRecs||[]).length+' 筆，不含本次）</td><td class="c-num">NT$ '+nfmt(mt.amount)+'</td></tr>'+
+      '<tr class="mtotal"><td style="text-align:left;">含本次，'+ymTxt+' 合計</td><td class="c-num">NT$ '+nfmt(mt.amount+curSubtotal)+'</td></tr>'+
+      '<tr><td>'+yrTxt+'度 先前累計（'+(yearRecs||[]).length+' 筆，不含本次）</td><td class="c-num">NT$ '+nfmt(yt.amount)+'</td></tr>'+
+      '<tr class="mtotal"><td style="text-align:left;">含本次，'+yrTxt+'度 累計</td><td class="c-num">NT$ '+nfmt(yt.amount+curSubtotal)+'</td></tr>'+
+    '</table>';
+  // 分頁：每頁約 30 列
+  var LIM=30, pages=[[]], used=0;
+  blocks.forEach(function(b){
+    if(used && used+b.rows>LIM){ pages.push([]); used=0; }
+    pages[pages.length-1].push(b.html); used+=b.rows;
+  });
+  if(used && used+6>LIM) pages.push([]);
+  var html='';
+  pages.forEach(function(pg,pi){
+    var last=pi===pages.length-1;
+    html+='<div class="pdf-page"><div class="doc">'+
+      '<div style="font-size:20px;font-weight:900;margin-bottom:4px;">維修履歷'+(pi>0?'（續）':'')+'</div>'+
+      '<div style="font-size:14px;margin-bottom:6px;">機具編號：'+escapeHtml(machineStr)+'　　由新到舊排列，不含本次</div>'+
+      pg.join('')+
+      (last?sumHtml:'')+
+    '</div></div>';
+  });
+  return html;
+}
+
 /* ---- 產生 PDF ---- */
 function buildSheet(){
-  var unit=document.getElementById('unitInput').value.trim()||'—';
-  var recTitle=(document.getElementById('unitInput').value.trim()||'能源')+'維修記錄表';
+  var unit=getUnit()||'—';
+  var recTitle='移動機具維修紀錄表';
   var mc=getMachine();
   var machineStr=mc.no+(mc.name?('　'+mc.name):'');
   var date=toRocDate(document.getElementById('dateInput').value)||'—';
-  var count=document.getElementById('countInput').value.trim()||people.length||'—';
   var note=document.getElementById('noteInput').value.trim();
   var items=collectItems();
+  var hist=currentHist();
+  var rp=hist?repeatedReasons(hist):{};
 
   // 維修明細表（含數量/單價/金額/故障原因/廠商）+ 小計
   var subtotal=0;
@@ -1127,7 +1892,7 @@ function buildSheet(){
         '<td class="c-num">'+(it.qty||'')+'</td>'+
         '<td class="c-num">'+(it.price?nfmt(it.price):'')+'</td>'+
         '<td class="c-num">'+(it.amount?nfmt(it.amount):'')+'</td>'+
-        '<td class="c-reason">'+escapeHtml(it.reason||'')+'</td>'+
+        '<td class="c-reason'+(rp[(it.reason||'').trim()]?' rep':'')+'">'+escapeHtml(it.reason||'')+'</td>'+
         '<td class="c-vendor">'+escapeHtml(it.vendor||'')+'</td>'+
       '</tr>';
     }
@@ -1142,50 +1907,74 @@ function buildSheet(){
     '</table>';
 
   var peopleStr = people.length ? people.map(escapeHtml).join('、') : '—';
+  var tmx=calcTime();
+  var timeStr = tmx.ok
+    ? (tmx.shift+'　'+tmx.start+' – '+tmx.end+'　　耗費時間：'+fmtHours(tmx.hours)+' 小時'+
+       (people.length?'　　總工時：'+fmtHours(tmx.manHours)+' 人時':''))
+    : '—';
   var sheet=document.getElementById('sheet');
 
-  // 照片每 4 張一組
-  var groups=[];
-  for(var g=0; g<photos.length; g+=4){ groups.push(photos.slice(g,g+4)); }
-
-  function photoGridHtml(grp){
-    var cellsTop='', cellsBot='';
-    for(var k=0;k<4;k++){
-      var cellHtml;
-      if(k<grp.length){
-        var cap = grp[k].caption.trim()
-          ? '<div class="pcap">'+escapeHtml(grp[k].caption)+'</div>'
-          : '<div class="pcap">&nbsp;</div>';
-        cellHtml='<td class="pgrid-cell">'+cap+'<img src="'+grp[k].src+'"></td>';
-      } else {
-        cellHtml='<td class="pgrid-cell pgrid-empty"><div class="pcap">&nbsp;</div><div class="pemptybox"></div></td>';
-      }
-      if(k<2){ cellsTop+=cellHtml; } else { cellsBot+=cellHtml; }
+  // 照片格：n 張排成 2 欄（第一頁用較矮的格子）
+  function photoGridHtml(grp, small){
+    // 第一頁只有一張照片：整列置中顯示
+    if(small && grp.length===1){
+      var cap1=grp[0].caption.trim()?'<div class="pcap">'+escapeHtml(grp[0].caption)+'</div>':'';
+      return '<table class="pgrid"><tr><td class="pgrid-cell psmall psingle">'+cap1+'<img src="'+grp[0].src+'"></td></tr></table>';
     }
-    return '<table class="pgrid"><tr>'+cellsTop+'</tr><tr>'+cellsBot+'</tr></table>';
+    var cells=[];
+    for(var k=0;k<grp.length;k++){
+      var cap = grp[k].caption.trim()
+        ? '<div class="pcap">'+escapeHtml(grp[k].caption)+'</div>'
+        : '<div class="pcap">&nbsp;</div>';
+      cells.push('<td class="pgrid-cell'+(small?' psmall':'')+'">'+cap+'<img src="'+grp[k].src+'"></td>');
+    }
+    // 補空格到偶數；整頁照片頁固定補滿 4 格
+    var target = small ? (cells.length%2?cells.length+1:cells.length) : 4;
+    while(cells.length<target){ cells.push('<td class="pgrid-cell pgrid-empty'+(small?' psmall':'')+'"><div class="pcap">&nbsp;</div><div class="pemptybox"></div></td>'); }
+    var rows='';
+    for(var r=0;r<cells.length;r+=2){ rows+='<tr>'+cells[r]+cells[r+1]+'</tr>'; }
+    return '<table class="pgrid">'+rows+'</table>';
   }
 
-  // 第一頁：基本資訊 + 維修明細表
-  var pagesHtml =
-    '<div class="pdf-page"><div class="doc">'+
-      '<h2><span class="cohdr">大藤循環股份有限公司</span><br>'+escapeHtml(recTitle)+'</h2>'+
+  // 第一頁：基本資訊 + 維修明細表 + 本次照片（放得下幾張就放幾張，最多 4 張）
+  function firstPage(nPhotos){
+    return '<div class="pdf-page"><div class="doc">'+
+      '<h2>'+escapeHtml(recTitle)+'</h2>'+
+      (SERIAL.serial?'<div class="serial-no'+(SERIAL.serial.indexOf('TMP')===0?' tmp':'')+'">流水號：'+escapeHtml(SERIAL.serial)+(SERIAL.serial.indexOf('TMP')===0?'（暫時編號）':'')+'</div>':'')+
       '<table>'+
-        '<tr><td>施作單位：'+escapeHtml(unit)+'　　機具編號：'+escapeHtml(machineStr)+'</td></tr>'+
-        '<tr><td>工作日期：'+escapeHtml(date)+'　　出勤人數：'+escapeHtml(String(count))+' 人</td></tr>'+
-        '<tr><td>出勤人員：'+peopleStr+'</td></tr>'+
+        '<tr><td>請購/修單位：'+escapeHtml(unit)+'　　機具編號：'+escapeHtml(machineStr)+'</td></tr>'+
+        '<tr><td>申請日期：'+escapeHtml(date)+'　　維修方式：'+escapeHtml(getMethod()||'—')+'</td></tr>'+
       '</table>'+
       '<div style="font-weight:700;margin:12px 0 6px;">維修項目明細</div>'+
       detailTable+
       (note?'<table style="margin-top:8px;"><tr><td><b>備註：</b>'+escapeHtml(note)+'</td></tr></table>':'')+
+      (nPhotos?'<table style="margin-top:12px;"><tr><td class="th">維修照片'+(photos.length>nPhotos?'（共 '+photos.length+' 張，其餘見後頁）':'')+'</td></tr>'+
+        '<tr><td class="photo-wrap">'+photoGridHtml(photos.slice(0,nPhotos),true)+'</td></tr></table>':'')+
+      (hist?'<div style="font-size:13px;margin-top:10px;">本機近 10 次維修紀錄、同項目履歷與當月／年度費用，詳見下頁。</div>':'')+
     '</div></div>';
+  }
+  // 量高度：超過一張 A4（794×1123）就少放兩張照片
+  var A4H=1123, nFirst=Math.min(4,photos.length);
+  sheet.innerHTML=firstPage(nFirst);
+  while(nFirst>0 && sheet.firstChild.offsetHeight>A4H){
+    nFirst = nFirst>2 ? 2 : 0;
+    sheet.innerHTML=firstPage(nFirst);
+  }
+  var pagesHtml = firstPage(nFirst);
 
-  // 照片頁：每頁一組四張
-  for(var gi=0; gi<groups.length; gi++){
+  // 第二頁起：同項目維修履歷與當月費用
+  if(hist){
+    pagesHtml+=historyPagesHtml(hist, rp, machineStr, subtotal, currentMonth(), currentYear());
+  }
+
+  // 第一頁放不下的照片：每頁四張，接在履歷後面
+  var rest=photos.slice(nFirst);
+  for(var g=0; g<rest.length; g+=4){
     pagesHtml +=
       '<div class="pdf-page"><div class="doc">'+
         '<table>'+
-          '<tr><td class="th">維修照片</td></tr>'+
-          '<tr><td class="photo-wrap">'+photoGridHtml(groups[gi])+'</td></tr>'+
+          '<tr><td class="th">維修照片（續）</td></tr>'+
+          '<tr><td class="photo-wrap">'+photoGridHtml(rest.slice(g,g+4),false)+'</td></tr>'+
         '</table>'+
       '</div></div>';
   }
@@ -1195,6 +1984,67 @@ function buildSheet(){
 }
 
 function exportPDF(){
+  if(!LIBS_READY){
+    document.getElementById('loadwarn').style.display='block';
+    alert('PDF 元件尚未載入完成，請確認網路連線後稍候再試。');
+    return;
+  }
+  var btn=document.getElementById('pdfBtn');
+  if(btn.disabled) return;
+  if(!getUnit()){
+    var uo=document.getElementById('unitOther');
+    uo.style.borderColor='#e0a030'; uo.style.background='#fff8e6';
+    uo.scrollIntoView({behavior:'smooth',block:'center'}); uo.focus();
+    showToast('請輸入請購/修單位');
+    return;
+  }
+  var mcx=getMachine();
+  if(!mcx.no||mcx.no==='—'){
+    var ms=document.getElementById('machineInput');
+    ms.style.borderColor='#e0a030'; ms.style.background='#fff8e6';
+    ms.scrollIntoView({behavior:'smooth',block:'center'});
+    showToast('請先選擇機具編號');
+    return;
+  }
+  if(!getMethod()){
+    var mf=document.getElementById('methodField');
+    mf.classList.add('need');
+    mf.scrollIntoView({behavior:'smooth',block:'center'});
+    showToast('請先選擇維修方式');
+    return;
+  }
+  btn.disabled=true;
+  if(HIST.status==='error'){ HIST.key=''; }
+  if(histParams()&&HIST.status!=='ok'){ btn.textContent='查詢維修履歷…'; }
+  fetchHistory().then(function(){
+    // 相同紀錄提醒：台帳裡同一台、同一天，已經有相同的維修內容
+    if(!SERIAL.sent){
+      var dup=findSameRecord();
+      if(dup && !confirm('台帳裡已經有一筆相同的紀錄：\n\n'+dup+'\n\n可能已經有人送過這張單。確定還要再送一筆嗎？')){
+        btn.disabled=false; btn.textContent='輸出 PDF'; return;
+      }
+    }
+    btn.textContent='取得流水號…';
+    return getSerial().then(function(){ btn.disabled=false; exportPDFNow(); });
+  });
+}
+// 找台帳裡「同機具、同申請日期、有相同維修內容」的紀錄
+function findSameRecord(){
+  var hist=currentHist(); if(!hist) return '';
+  var hp=histParams(); var a=hp.before.split('-'), key=(+a[0])*10000+(+a[1])*100+(+a[2]);
+  var mine=collectItems().map(function(it){ return it.content.replace(/\s/g,''); }).filter(function(x){ return x; });
+  if(!mine.length) return '';
+  for(var i=0;i<hist.length;i++){
+    var r=hist[i]; if(r.key!==key) continue;
+    var same=r.items.filter(function(it){ return mine.indexOf(String(it.content).replace(/\s/g,''))>=0; });
+    if(same.length){
+      return rocShort(r)+'　'+r.items.map(function(it){ return it.content+' NT$'+nfmt(it.amount); }).join('、')+(r.serial?'（流水號 '+r.serial+'）':'');
+    }
+  }
+  return '';
+}
+
+function exportPDFNow(){
   if(!LIBS_READY){
     document.getElementById('loadwarn').style.display='block';
     alert('PDF 元件尚未載入完成，請確認網路連線後稍候再試。');
@@ -1230,6 +2080,16 @@ function exportPDF(){
   },300);
 }
 
+// PDF 檔名：機具編號_申請日期(民國7碼)_表名，例如 機具21_1151022_移動機具維修紀錄表.pdf
+function pdfFileName(){
+  var no=(getMachine().no||'').replace(/[\/\\:*?"<>|\s]/g,'');
+  if(!no||no==='—') no='未填';
+  if(/^\d$/.test(no)) no='0'+no;
+  var v=document.getElementById('dateInput').value, d='日期未填';
+  if(v){ var p=v.split('-'); d=String(parseInt(p[0],10)-1911)+p[1]+p[2]; }
+  return '機具'+no+'_'+d+'_移動機具維修紀錄表.pdf';
+}
+
 // 由已渲染的每頁 canvas 組成 PDF blob
 function buildPdfBlob(canvases){
   var jsPDF=window.jspdf.jsPDF;
@@ -1244,8 +2104,7 @@ function buildPdfBlob(canvases){
     if(i>0){ pdf.addPage(); }
     pdf.addImage(imgData,'JPEG',drawX,drawY,drawW,drawH);
   }
-  var dateStr=rocForFile(document.getElementById('dateInput').value).replace(/[\/\\:*?"<>|]/g,'');
-  return { blob: pdf.output('blob'), fileName: ((document.getElementById('unitInput').value.trim()||'能源')+'維修記錄表_')+dateStr+'.pdf' };
+  return { blob: pdf.output('blob'), fileName: pdfFileName() };
 }
 
 // 逐頁渲染：每個 .pdf-page 各自畫成一張 canvas
@@ -1266,7 +2125,25 @@ function closePreview(){
   document.body.style.overflow='';
 }
 
-// 按「確定轉出」：立即分享預先做好的 PDF（iOS 相容），再送雲端
+/* 判斷是否為手機／平板（電腦版改為直接下載 PDF）*/
+function isMobileDevice(){
+  var ua=navigator.userAgent||'';
+  if(/Android|iPhone|iPad|iPod|Mobile|Line\//i.test(ua)) return true;
+  // iPadOS 會偽裝成 Mac，用觸控點判斷
+  if(/Macintosh/.test(ua) && navigator.maxTouchPoints>1) return true;
+  return false;
+}
+var IS_MOBILE=isMobileDevice();
+
+var _toastTimer=null;
+function showToast(msg,ms){
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.style.display='block';
+  clearTimeout(_toastTimer);
+  _toastTimer=setTimeout(function(){ t.style.display='none'; }, ms||3500);
+}
+
+// 按「確定轉出」：手機→分享視窗（可傳 LINE）；電腦→直接下載。之後送雲端
 function confirmExport(){
   var blob = window._logPdfBlob;
   var fileName = window._logPdfName || '工作日誌.pdf';
@@ -1277,11 +2154,28 @@ function confirmExport(){
   try{ file=new File([blob],fileName,{type:'application/pdf'}); }catch(e){ file=null; }
 
   var done=function(){
-    goBtn.textContent='確定轉出'; goBtn.disabled=false;
+    goBtn.textContent=IS_MOBILE?'確定轉出':'確定下載 PDF'; goBtn.disabled=false;
     closePreview();
-    // 分享動作完成後才送雲端，避免拖慢分享視窗
-    try{ sendToCloud(); }catch(e){}
+    // 分享動作完成後才送雲端，避免拖慢分享視窗；這張已送出過就不再送
+    if(SERIAL.sent){
+      if(SERIAL.hash && formHash()!==SERIAL.hash){
+        if(confirm('這張單的內容跟台帳裡的流水號 '+SERIAL.serial+' 不一樣。\n\n按「確定」：用這次的內容更新台帳（同一筆，不會多一筆）\n按「取消」：只產生 PDF，台帳不變')){ try{ sendToCloud('update'); }catch(e){} }
+        else showSentBar('只重新產生 PDF，台帳裡流水號 '+SERIAL.serial+' 維持原本的內容。',true);
+      } else showSentBar('這張單（流水號 '+SERIAL.serial+'）已經在台帳裡，這次只重新產生 PDF，不會再記一筆。',true);
+    }
+    else { try{ sendToCloud(); }catch(e){} }
+    // 台帳已多一筆，下次輸出重新查詢維修履歷
+    HIST.key=''; HIST.status='idle';
+    setTimeout(fetchHistory,4000);
   };
+
+  // 電腦：直接下載 PDF
+  if(!IS_MOBILE){
+    fallbackDownload(blob,fileName);
+    done();
+    showToast('PDF 已下載：'+fileName,4000);
+    return;
+  }
 
   // 立即呼叫分享（緊接使用者點擊，iOS 才會顯示分享視窗含 LINE）
   if(file && navigator.canShare && navigator.canShare({files:[file]})){
@@ -1304,21 +2198,23 @@ function fallbackDownload(blob,fileName){
 }
 
 /* ---- 事件綁定 ---- */
-document.getElementById('addPersonBtn').addEventListener('click', addPerson);
-document.getElementById('personName').addEventListener('change', onPersonSelectChange);
-document.getElementById('personOther').addEventListener('keydown', function(e){
-  if(e.key==='Enter'){ addPerson(); e.preventDefault(); }
-});
-document.getElementById('peopleChips').addEventListener('click', function(e){
-  var rm=e.target.getAttribute('data-rm');
-  if(rm!==null) removePerson(parseInt(rm,10));
-});
 document.getElementById('addItemBtn').addEventListener('click', function(){ addItem(); });
 document.getElementById('itemList').addEventListener('click', function(e){
   if(e.target.getAttribute('data-delitem')){ e.target.parentElement.remove(); renumber(); recalcSubtotal(); }
 });
+document.getElementById('itemList').addEventListener('change', function(e){
+  if(e.target.classList.contains('item-pick') && e.target.value){
+    var inp=e.target.closest('.content-wrap').querySelector('.item-content');
+    inp.value=e.target.value;
+    e.target.value='';
+    updateItemFreq();
+  }
+});
 document.getElementById('itemList').addEventListener('input', function(e){
   if(e.target.classList.contains('item-qty')||e.target.classList.contains('item-price')){ recalcSubtotal(); }
+  if(e.target.classList.contains('item-content')){
+    clearTimeout(window._freqT); window._freqT=setTimeout(updateItemFreq,300);
+  }
 });
 document.getElementById('machineInput').addEventListener('change', function(){
   var other=document.getElementById('machineOther');
@@ -1337,14 +2233,60 @@ document.getElementById('photoList').addEventListener('input', function(e){
   if(cap!==null){ photos[parseInt(cap,10)].caption=e.target.value; }
 });
 document.getElementById('clearBtn').addEventListener('click', clearAll);
+document.getElementById('sentNew').addEventListener('click', function(){ hideSentBar(); clearAll(true); });
+document.getElementById('sentClose').addEventListener('click', hideSentBar);
+document.getElementById('machineInput').addEventListener('change', renderSerial);
+document.getElementById('dateInput').addEventListener('change', renderSerial);
 document.getElementById('pdfBtn').addEventListener('click', exportPDF);
+document.getElementById('reloadBtn').addEventListener('click', loadRecord);
+document.getElementById('ocrInput').addEventListener('change', function(){ handleOcrFiles(this); });
+document.getElementById('reloadInput').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); loadRecord(); } });
 document.getElementById('pvGo').addEventListener('click', confirmExport);
 document.getElementById('pvBack').addEventListener('click', closePreview);
 document.getElementById('dateInput').addEventListener('change', updateDateShow);
-document.getElementById('unitInput').addEventListener('input', updatePageTitle);
+document.getElementById('dateInput').addEventListener('change', fetchHistory);
+document.getElementById('histStatus').addEventListener('click', function(){
+  if(HIST.status==='error'){ HIST.key=''; fetchHistory(); }
+});
+document.getElementById('methodSeg').addEventListener('change', function(){ document.getElementById('methodField').classList.remove('need'); });
+document.getElementById('machineInput').addEventListener('change', function(){ this.style.borderColor=''; this.style.background=''; if(this.value!=='__other__') fetchHistory(); else renderHistStatus(); });
+document.getElementById('machineOther').addEventListener('change', fetchHistory);
+
+document.getElementById('unitInput').addEventListener('change', function(){
+  var o=document.getElementById('unitOther');
+  if(this.value==='__other__'){ o.style.display='block'; o.focus(); } else { o.style.display='none'; }
+  updatePageTitle();
+});
+document.getElementById('unitOther').addEventListener('input', function(){ this.style.borderColor=''; this.style.background=''; });
+document.getElementById('machineInput').addEventListener('change', updateItemSug);
+document.getElementById('machineOther').addEventListener('input', updateItemSug);
+
+/* ---- 電腦版：照片可直接拖曳進來 ---- */
+(function(){
+  var zone=document.querySelector('.photo-add');
+  if(!zone) return;
+  ['dragenter','dragover'].forEach(function(ev){
+    zone.addEventListener(ev,function(e){ e.preventDefault(); zone.classList.add('dragover'); });
+  });
+  ['dragleave','drop'].forEach(function(ev){
+    zone.addEventListener(ev,function(e){ e.preventDefault(); zone.classList.remove('dragover'); });
+  });
+  zone.addEventListener('drop',function(e){
+    var fl=e.dataTransfer&&e.dataTransfer.files;
+    if(!fl||!fl.length) return;
+    var imgs=Array.prototype.filter.call(fl,function(f){ return /^image\//.test(f.type); });
+    if(imgs.length) addPhotos({files:imgs});
+  });
+  // 拖到頁面其他地方時，避免瀏覽器直接打開圖片
+  window.addEventListener('dragover',function(e){ e.preventDefault(); });
+  window.addEventListener('drop',function(e){ e.preventDefault(); });
+})();
+// 電腦版按鈕文字
+if(!IS_MOBILE){ document.getElementById('pvGo').textContent='確定下載 PDF'; }
 
 /* ---- 啟動 ---- */
 addItem();
+updateItemSug();
 updatePageTitle();
 // 預設帶入今天
 (function(){
